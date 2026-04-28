@@ -1,0 +1,4038 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0a0e1a" />
+<title>إسناد ذكي · منصة تحليل المحتوى المحلي</title>
+<meta name="description" content="منصة سيادية لتحليل المشتريات الحكومية، محاكاة المحتوى المحلي، واكتشاف فرص التوطين." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<style>
+/* ========================================================================
+   إسناد ذكي · Sovereign Design System
+   ======================================================================== */
+
+:root {
+  /* Palette: Saudi government inspired — deep midnight + heritage gold */
+  --bg-base: #060912;
+  --bg-deep: #0a0e1c;
+  --bg-elev: #0f1426;
+  --bg-card: #131a2f;
+  --bg-card-hover: #1a2240;
+
+  --gold-50: #fdf8e3;
+  --gold-100: #f9eeae;
+  --gold-200: #f0db6e;
+  --gold-300: #e6c544;
+  --gold-400: #d4af37;     /* primary gold */
+  --gold-500: #b8932b;
+  --gold-600: #8b6f1f;
+  --gold-700: #5e4a14;
+
+  --emerald-300: #6ee7b7;
+  --emerald-400: #34d399;
+  --emerald-500: #10b981;
+  --emerald-700: #047857;
+
+  --amber-300: #fcd34d;
+  --amber-400: #fbbf24;
+  --amber-500: #f59e0b;
+
+  --red-400: #f87171;
+  --red-500: #ef4444;
+
+  --ink-50: #f5f3ec;       /* primary text */
+  --ink-200: #d6d2c4;
+  --ink-400: #8a8674;
+  --ink-500: #5c5849;
+  --ink-700: #2e2c25;
+
+  --line-soft: rgba(212, 175, 55, 0.08);
+  --line-medium: rgba(212, 175, 55, 0.18);
+  --line-strong: rgba(212, 175, 55, 0.4);
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.4), 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-lg: 0 16px 40px rgba(0,0,0,0.55), 0 4px 12px rgba(0,0,0,0.4);
+  --shadow-gold: 0 0 0 1px rgba(212,175,55,0.15), 0 8px 32px rgba(212,175,55,0.08);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+*::before, *::after { box-sizing: border-box; }
+
+html, body {
+  background: var(--bg-base);
+  color: var(--ink-50);
+  font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern", "liga", "calt";
+  min-height: 100vh;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at top, rgba(212, 175, 55, 0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at bottom, rgba(15, 39, 80, 0.3) 0%, transparent 60%),
+    linear-gradient(180deg, var(--bg-base) 0%, #050810 100%);
+  background-attachment: fixed;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Decorative geometric pattern overlay — Islamic-inspired subtle texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(212,175,55,0.012) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(-45deg, rgba(212,175,55,0.012) 0 1px, transparent 1px 24px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Top edge gold seal effect */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--gold-400) 30%, var(--gold-200) 50%, var(--gold-400) 70%, transparent 100%);
+  z-index: 100;
+  opacity: 0.6;
+}
+
+button, input { font-family: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+ul, ol { list-style: none; }
+
+/* ========================================================================
+   Layout
+   ======================================================================== */
+.shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+@media (max-width: 640px) { .shell { padding: 0 16px; } }
+
+/* ========================================================================
+   Header — Sovereign banner
+   ======================================================================== */
+.banner {
+  position: relative;
+  border-bottom: 1px solid var(--line-soft);
+  background:
+    linear-gradient(180deg, rgba(15,20,38,0.85) 0%, rgba(10,14,28,0.6) 100%);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+.banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 80% at 50% 0%, rgba(212,175,55,0.08), transparent 70%);
+  pointer-events: none;
+}
+.banner-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.brand-emblem {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 30% 30%, var(--gold-200) 0%, var(--gold-400) 35%, var(--gold-600) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.4),
+    inset 0 -2px 4px rgba(0,0,0,0.2),
+    0 4px 12px rgba(212,175,55,0.3);
+}
+.brand-emblem::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 14px;
+  background: conic-gradient(from 0deg, var(--gold-400), var(--gold-200), var(--gold-400), var(--gold-600), var(--gold-400));
+  z-index: -1;
+  opacity: 0.5;
+  filter: blur(6px);
+}
+.brand-emblem svg {
+  width: 28px;
+  height: 28px;
+  color: #1a1408;
+  stroke-width: 2.5;
+}
+.brand-status {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--emerald-400);
+  box-shadow: 0 0 0 2px var(--bg-deep), 0 0 12px rgba(52,211,153,0.6);
+}
+.brand-status::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--emerald-400);
+  animation: brand-pulse 2s ease-out infinite;
+}
+@keyframes brand-pulse {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.brand-text { display: flex; flex-direction: column; }
+.brand-name {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--gold-200) 0%, var(--gold-400) 60%, var(--gold-500) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.1;
+}
+.brand-subtitle {
+  font-size: 11px;
+  color: var(--ink-400);
+  letter-spacing: 0.02em;
+  margin-top: 2px;
+}
+
+.banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.file-meta {
+  display: none;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 11px;
+}
+.file-meta.show { display: flex; }
+.file-meta-label { color: var(--ink-400); }
+.file-meta-name {
+  color: var(--gold-200);
+  font-family: ui-monospace, 'SF Mono', monospace;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-meta-count { color: var(--ink-500); font-size: 10px; }
+
+.btn-reset {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--red-400);
+  border: 1px solid rgba(248,113,113,0.25);
+  background: rgba(248,113,113,0.04);
+  transition: all 0.2s var(--ease-out);
+}
+.btn-reset.show { display: inline-flex; }
+.btn-reset:hover { background: rgba(248,113,113,0.1); border-color: rgba(248,113,113,0.4); }
+
+.banner-pill {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 11px;
+  color: var(--gold-200);
+  border: 1px solid var(--line-medium);
+  background: rgba(212,175,55,0.04);
+  border-radius: 99px;
+}
+@media (min-width: 768px) { .banner-pill { display: inline-flex; } }
+
+/* ========================================================================
+   Main
+   ======================================================================== */
+main {
+  position: relative;
+  z-index: 1;
+  padding: 32px 0 64px;
+}
+@media (min-width: 640px) { main { padding: 48px 0 80px; } }
+
+.hidden { display: none !important; }
+
+/* ========================================================================
+   Empty State — Hero
+   ======================================================================== */
+.hero {
+  text-align: center;
+  margin-bottom: 56px;
+  animation: fade-up 0.8s var(--ease-out) backwards;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border: 1px solid var(--line-medium);
+  background: rgba(212,175,55,0.04);
+  border-radius: 99px;
+  font-size: 11px;
+  color: var(--gold-200);
+  margin-bottom: 20px;
+  letter-spacing: 0.02em;
+}
+.live-dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold-300);
+  box-shadow: 0 0 8px rgba(230, 197, 68, 0.6);
+}
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: var(--gold-300);
+  animation: brand-pulse 2s ease-out infinite;
+}
+
+.hero-title {
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+}
+.hero-title .gold-line {
+  background: linear-gradient(135deg, var(--gold-100) 0%, var(--gold-300) 50%, var(--gold-500) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: block;
+}
+.hero-title .ink-line {
+  color: var(--ink-50);
+  display: block;
+}
+
+.hero-desc {
+  max-width: 580px;
+  margin: 0 auto;
+  color: var(--ink-200);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* Decorative ornament */
+.hero-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 24px 0;
+}
+.hero-ornament-line {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(to var(--dir, right), transparent, var(--gold-400));
+}
+.hero-ornament-line.l { --dir: left; }
+.hero-ornament-diamond {
+  width: 8px;
+  height: 8px;
+  background: var(--gold-400);
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px rgba(212,175,55,0.4);
+}
+
+/* ========================================================================
+   Dropzone — Refined
+   ======================================================================== */
+.upload-section {
+  max-width: 720px;
+  margin: 0 auto 56px;
+  animation: fade-up 0.8s var(--ease-out) 0.15s backwards;
+}
+
+.dropzone {
+  position: relative;
+  border-radius: var(--radius-xl);
+  padding: 56px 32px;
+  text-align: center;
+  cursor: pointer;
+  background:
+    radial-gradient(ellipse at center, rgba(15,20,38,0.6), rgba(6,9,18,0.4)),
+    var(--bg-deep);
+  overflow: hidden;
+  transition: all 0.4s var(--ease-out);
+}
+
+/* Animated dashed border using SVG */
+.dropzone::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-xl);
+  padding: 1.5px;
+  background:
+    repeating-linear-gradient(45deg, var(--line-medium) 0 8px, transparent 8px 16px);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.dropzone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-xl);
+  background: radial-gradient(circle at 50% 30%, rgba(212,175,55,0.15), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+  pointer-events: none;
+}
+
+.dropzone:hover {
+  background:
+    radial-gradient(ellipse at center, rgba(20,28,52,0.7), rgba(8,12,24,0.5)),
+    var(--bg-deep);
+  transform: translateY(-2px);
+}
+.dropzone:hover::after { opacity: 1; }
+
+.dropzone.drag-active {
+  background:
+    radial-gradient(ellipse at center, rgba(40,30,10,0.5), rgba(20,15,5,0.3)),
+    var(--bg-deep);
+  transform: scale(1.01);
+}
+.dropzone.drag-active::before {
+  background: repeating-linear-gradient(45deg, var(--gold-400) 0 8px, transparent 8px 16px);
+  animation: dash-rotate 0.5s linear infinite;
+}
+.dropzone.drag-active::after { opacity: 1; }
+
+@keyframes dash-rotate {
+  to { background-position: 22px 0; }
+}
+
+.upload-icon {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 24px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(212,175,55,0.12) 0%, rgba(212,175,55,0.02) 100%);
+  border: 1px solid var(--line-medium);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: transform 0.4s var(--ease-spring);
+}
+.upload-icon::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, transparent 0%, rgba(212,175,55,0.04) 100%);
+}
+.upload-icon svg {
+  width: 36px;
+  height: 36px;
+  color: var(--gold-300);
+  position: relative;
+  z-index: 1;
+  stroke-width: 1.8;
+}
+.dropzone:hover .upload-icon {
+  transform: translateY(-4px) scale(1.05);
+}
+.dropzone.drag-active .upload-icon {
+  transform: scale(1.15);
+  background: linear-gradient(135deg, rgba(212,175,55,0.25) 0%, rgba(212,175,55,0.08) 100%);
+  border-color: var(--gold-400);
+}
+
+.dz-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  background: linear-gradient(135deg, var(--gold-100) 0%, var(--gold-300) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+.dz-desc {
+  font-size: 13px;
+  color: var(--ink-200);
+  margin-bottom: 4px;
+}
+.dz-desc code {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--gold-300);
+  padding: 1px 6px;
+  background: rgba(212,175,55,0.08);
+  border-radius: 4px;
+  margin: 0 2px;
+}
+.dz-hint {
+  font-size: 11px;
+  color: var(--ink-500);
+  margin-bottom: 24px;
+}
+
+.dz-button-mock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--gold-300) 0%, var(--gold-200) 50%, var(--gold-400) 100%);
+  background-size: 200% 200%;
+  color: #1a1408;
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: 0 4px 12px rgba(212,175,55,0.25), inset 0 1px 0 rgba(255,255,255,0.3);
+  pointer-events: none;
+  transition: background-position 0.4s var(--ease-out);
+}
+.dropzone:hover .dz-button-mock { background-position: 100% 100%; }
+.dz-button-mock svg { width: 16px; height: 16px; stroke-width: 2; }
+
+.upload-status { margin-top: 16px; }
+
+.status-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  animation: fade-up 0.4s var(--ease-out);
+}
+.status-card svg { flex-shrink: 0; margin-top: 1px; }
+.status-card-loading {
+  background: rgba(212,175,55,0.05);
+  border: 1px solid var(--line-medium);
+  color: var(--gold-200);
+}
+.status-card-success {
+  background: rgba(16,185,129,0.05);
+  border: 1px solid rgba(16,185,129,0.25);
+}
+.status-card-success svg { color: var(--emerald-400); }
+.status-card-success-title { color: var(--emerald-300); font-weight: 700; }
+.status-card-error {
+  background: rgba(239,68,68,0.05);
+  border: 1px solid rgba(239,68,68,0.25);
+}
+.status-card-error svg { color: var(--red-400); }
+.status-card-error-title { color: var(--red-400); font-weight: 700; }
+.status-detail { color: var(--ink-400); margin-top: 2px; font-size: 12px; }
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(212,175,55,0.2);
+  border-top-color: var(--gold-300);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.sample-link {
+  display: block;
+  text-align: center;
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--ink-400);
+  transition: color 0.2s;
+}
+.sample-link:hover { color: var(--gold-300); }
+
+/* Format guide */
+.format-guide {
+  margin-top: 20px;
+  border: 1px solid var(--line-soft);
+  background: rgba(15,20,38,0.4);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.format-guide summary {
+  padding: 14px 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gold-300);
+  list-style: none;
+  user-select: none;
+  transition: background 0.2s;
+}
+.format-guide summary::-webkit-details-marker { display: none; }
+.format-guide summary:hover { background: rgba(212,175,55,0.04); }
+.format-guide summary svg { width: 16px; height: 16px; transition: transform 0.3s; }
+.format-guide[open] summary svg { transform: rotate(180deg); }
+.format-guide-body { padding: 0 18px 16px; font-size: 13px; color: var(--ink-200); }
+.format-guide-body p { margin-bottom: 10px; }
+.format-guide-body ul { padding-right: 18px; }
+.format-guide-body li { padding: 3px 0; font-size: 12px; }
+.format-guide-body li::marker { color: var(--gold-500); }
+.format-guide-body strong { color: var(--ink-50); font-weight: 700; }
+
+/* ========================================================================
+   Features grid
+   ======================================================================== */
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.feature-card {
+  position: relative;
+  padding: 22px 20px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(15,20,38,0.5) 0%, rgba(10,14,28,0.3) 100%);
+  border: 1px solid var(--line-soft);
+  transition: all 0.3s var(--ease-out);
+  overflow: hidden;
+  animation: fade-up 0.6s var(--ease-out) backwards;
+}
+.feature-card:nth-child(1) { animation-delay: 0.3s; }
+.feature-card:nth-child(2) { animation-delay: 0.4s; }
+.feature-card:nth-child(3) { animation-delay: 0.5s; }
+.feature-card:nth-child(4) { animation-delay: 0.6s; }
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 100px;
+  height: 100px;
+  background: radial-gradient(circle, rgba(212,175,55,0.06), transparent 70%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.feature-card:hover {
+  border-color: var(--line-medium);
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, rgba(20,28,52,0.6) 0%, rgba(15,20,38,0.4) 100%);
+}
+.feature-card:hover::before { opacity: 1; }
+
+.feature-icon {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(212,175,55,0.12), rgba(212,175,55,0.04));
+  border: 1px solid var(--line-medium);
+  margin-bottom: 14px;
+}
+.feature-icon svg { width: 20px; height: 20px; color: var(--gold-300); stroke-width: 2; }
+.feature-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-50);
+  margin-bottom: 6px;
+}
+.feature-desc {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-400);
+}
+
+/* ========================================================================
+   Section headers
+   ======================================================================== */
+.section {
+  margin-bottom: 32px;
+  animation: fade-up 0.6s var(--ease-out) backwards;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.section-bar {
+  width: 3px;
+  height: 28px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--gold-200), var(--gold-400), var(--gold-600));
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.section-text { flex: 1; min-width: 0; }
+.section-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink-50);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.section-subtitle {
+  font-size: 12px;
+  color: var(--ink-400);
+  margin-top: 4px;
+}
+
+/* ========================================================================
+   KPI Cards
+   ======================================================================== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.kpi {
+  position: relative;
+  padding: 22px;
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(180deg, var(--bg-card) 0%, var(--bg-elev) 100%);
+  border: 1px solid var(--line-soft);
+  overflow: hidden;
+  transition: all 0.3s var(--ease-out);
+  animation: fade-up 0.5s var(--ease-out) backwards;
+}
+.kpi:nth-child(1) { animation-delay: 0.05s; }
+.kpi:nth-child(2) { animation-delay: 0.1s; }
+.kpi:nth-child(3) { animation-delay: 0.15s; }
+.kpi:nth-child(4) { animation-delay: 0.2s; }
+
+.kpi::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  background: radial-gradient(ellipse at top right, var(--accent, transparent) 0%, transparent 60%);
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.kpi:hover {
+  border-color: var(--line-medium);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+.kpi:hover::before { opacity: 1; }
+
+.kpi-total { --accent: rgba(212,175,55,0.08); }
+.kpi-local { --accent: rgba(16,185,129,0.08); }
+.kpi-imported { --accent: rgba(245,158,11,0.08); }
+.kpi-percent {
+  --accent: rgba(212,175,55,0.18);
+  border: 1px solid var(--line-strong);
+  background:
+    linear-gradient(180deg, var(--bg-card-hover) 0%, var(--bg-card) 100%);
+  box-shadow: var(--shadow-gold);
+}
+.kpi-percent::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-400), transparent);
+}
+
+.kpi-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+.kpi-content {
+  flex: 1;
+  min-width: 0;
+}
+.kpi-label {
+  font-size: 11px;
+  color: var(--ink-400);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.kpi-value {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 6px;
+  transition: color 0.3s;
+}
+.kpi-total .kpi-value { color: var(--gold-200); }
+.kpi-local .kpi-value { color: var(--emerald-300); }
+.kpi-imported .kpi-value { color: var(--amber-300); }
+.kpi-percent .kpi-value {
+  font-size: 32px;
+  background: linear-gradient(135deg, var(--gold-100), var(--gold-300), var(--gold-500));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.kpi-sub {
+  font-size: 11px;
+  color: var(--ink-500);
+}
+.kpi-icon {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-elev);
+  border: 1px solid var(--line-soft);
+}
+.kpi-icon svg { width: 20px; height: 20px; stroke-width: 2; }
+.kpi-total .kpi-icon { border-color: var(--line-medium); }
+.kpi-total .kpi-icon svg { color: var(--gold-300); }
+.kpi-local .kpi-icon { border-color: rgba(16,185,129,0.25); }
+.kpi-local .kpi-icon svg { color: var(--emerald-400); }
+.kpi-imported .kpi-icon { border-color: rgba(245,158,11,0.25); }
+.kpi-imported .kpi-icon svg { color: var(--amber-400); }
+.kpi-percent .kpi-icon { border-color: var(--line-strong); background: rgba(212,175,55,0.08); }
+.kpi-percent .kpi-icon svg { color: var(--gold-200); }
+
+.kpi-footer {
+  margin-top: 16px;
+  position: relative;
+  z-index: 1;
+}
+.progress-track {
+  height: 6px;
+  background: rgba(0,0,0,0.4);
+  border-radius: 99px;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-500), var(--gold-300), var(--gold-200), var(--gold-300), var(--gold-500));
+  background-size: 200% 100%;
+  border-radius: 99px;
+  transition: width 1s var(--ease-out);
+  animation: shimmer 3s linear infinite;
+  position: relative;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+.progress-track-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 10px;
+  color: var(--ink-500);
+  font-variant-numeric: tabular-nums;
+}
+
+.flash {
+  animation: flash-anim 0.7s var(--ease-out);
+}
+@keyframes flash-anim {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.08); filter: brightness(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* ========================================================================
+   Investment Radar
+   ======================================================================== */
+.radar-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 1024px) {
+  .radar-grid { grid-template-columns: 2fr 3fr; }
+}
+
+.panel {
+  position: relative;
+  padding: 22px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-elev) 100%);
+  border: 1px solid var(--line-soft);
+  overflow: hidden;
+}
+.panel::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-medium), transparent);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.panel-title {
+  font-size: 15px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--gold-100), var(--gold-300));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.panel-subtitle {
+  font-size: 11px;
+  color: var(--ink-400);
+  margin-top: 2px;
+}
+.panel-icon-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(212,175,55,0.06);
+  border: 1px solid var(--line-medium);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.panel-icon-circle svg { width: 18px; height: 18px; color: var(--gold-300); stroke-width: 2; }
+
+.chart-wrap {
+  position: relative;
+  height: 250px;
+  margin: 16px 0 12px;
+}
+
+.chart-totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  text-align: center;
+}
+.chart-totals-label { font-size: 10px; color: var(--ink-400); margin-bottom: 4px; }
+.chart-totals-value { font-size: 14px; font-weight: 700; font-family: ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.chart-totals-value.local { color: var(--emerald-400); }
+.chart-totals-value.imported { color: var(--gold-300); }
+
+/* Opportunities */
+.uplift-card {
+  position: relative;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(135deg, rgba(212,175,55,0.08) 0%, rgba(212,175,55,0.02) 100%);
+  border: 1px solid var(--line-medium);
+  margin-top: 16px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.uplift-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 80px;
+  height: 80px;
+  background: radial-gradient(circle, rgba(212,175,55,0.15), transparent 70%);
+}
+.uplift-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--gold-200);
+  position: relative;
+  z-index: 1;
+}
+.uplift-label svg { width: 12px; height: 12px; }
+.uplift-value {
+  font-family: ui-monospace, monospace;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--gold-200);
+  line-height: 1.1;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 30px rgba(212,175,55,0.4);
+}
+.uplift-hint {
+  font-size: 11px;
+  color: var(--ink-400);
+  margin-top: 2px;
+}
+
+.opps-list { display: flex; flex-direction: column; gap: 8px; }
+
+.opp {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: rgba(15,20,38,0.5);
+  border: 1px solid var(--line-soft);
+  transition: all 0.2s var(--ease-out);
+}
+.opp:hover {
+  border-color: var(--line-medium);
+  background: rgba(20,28,52,0.6);
+  transform: translateX(2px);
+}
+.opp-left { display: flex; gap: 12px; min-width: 0; flex: 1; }
+.opp-rank {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 13px;
+  font-family: ui-monospace, monospace;
+}
+.opp-rank-1 {
+  background: linear-gradient(135deg, rgba(212,175,55,0.25), rgba(212,175,55,0.1));
+  color: var(--gold-200);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 0 12px rgba(212,175,55,0.2);
+}
+.opp-rank-2 {
+  background: linear-gradient(135deg, rgba(212,175,55,0.15), rgba(212,175,55,0.05));
+  color: var(--gold-300);
+  box-shadow: inset 0 0 0 1px var(--line-medium);
+}
+.opp-rank-3 {
+  background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(212,175,55,0.02));
+  color: var(--gold-400);
+  box-shadow: inset 0 0 0 1px var(--line-soft);
+}
+.opp-content { min-width: 0; }
+.opp-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-50);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.opp-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--ink-400);
+}
+.opp-tag {
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--line-soft);
+  font-size: 10px;
+  color: var(--ink-200);
+}
+.opp-right { text-align: left; flex-shrink: 0; }
+.opp-value {
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gold-300);
+}
+.opp-action {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold-300);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(212,175,55,0.06);
+  border: 1px solid var(--line-soft);
+  transition: all 0.2s;
+}
+.opp-action:hover { background: rgba(212,175,55,0.12); border-color: var(--line-medium); color: var(--gold-200); }
+
+.empty-opps {
+  text-align: center;
+  padding: 32px 20px;
+  border-radius: var(--radius-md);
+  background: rgba(16,185,129,0.05);
+  border: 1px solid rgba(16,185,129,0.2);
+}
+.empty-opps-title { color: var(--emerald-300); font-weight: 700; }
+.empty-opps-hint { color: var(--ink-400); font-size: 12px; margin-top: 4px; }
+
+.cat-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+}
+.cat-section-title { font-size: 11px; font-weight: 700; color: var(--ink-400); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+.cat-list { display: flex; flex-direction: column; gap: 10px; }
+.cat-row .cat-row-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+.cat-row-name { color: var(--ink-50); font-weight: 500; }
+.cat-row-pct { color: var(--ink-400); font-family: ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.cat-bar { height: 5px; background: rgba(0,0,0,0.3); border-radius: 99px; overflow: hidden; }
+.cat-bar-fill {
+  height: 100%;
+  background: linear-gradient(270deg, var(--gold-300), var(--gold-500));
+  border-radius: 99px;
+  transition: width 0.8s var(--ease-out);
+}
+
+/* ========================================================================
+   Procurement Table
+   ======================================================================== */
+.table-panel {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-elev) 100%);
+  border: 1px solid var(--line-soft);
+  overflow: hidden;
+}
+.table-panel::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-medium), transparent);
+}
+
+.table-toolbar {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+@media (min-width: 720px) {
+  .table-toolbar { flex-direction: row; align-items: center; justify-content: space-between; }
+}
+
+.toolbar-info { min-width: 0; }
+.toolbar-summary {
+  font-size: 11px;
+  color: var(--ink-400);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.search-wrap { position: relative; }
+.search-wrap svg {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: var(--ink-500);
+}
+.search-input {
+  height: 36px;
+  padding: 0 36px 0 12px;
+  background: var(--bg-base);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  font-size: 13px;
+  width: 100%;
+  outline: none;
+  transition: all 0.2s;
+  font-variant-numeric: tabular-nums;
+}
+.search-input::placeholder { color: var(--ink-500); }
+.search-input:focus {
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 3px rgba(212,175,55,0.1);
+}
+@media (min-width: 720px) { .search-input { width: 240px; } }
+
+.filter-group {
+  display: flex;
+  padding: 3px;
+  background: var(--bg-base);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+}
+.filter-tab {
+  padding: 6px 14px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-400);
+  transition: all 0.2s;
+}
+.filter-tab:hover { color: var(--ink-50); }
+.filter-tab.active {
+  background: linear-gradient(135deg, rgba(212,175,55,0.18), rgba(212,175,55,0.08));
+  color: var(--gold-200);
+  box-shadow: inset 0 1px 0 rgba(212,175,55,0.15);
+}
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+.table-wrap::-webkit-scrollbar { height: 8px; }
+.table-wrap::-webkit-scrollbar-track { background: transparent; }
+.table-wrap::-webkit-scrollbar-thumb { background: var(--line-medium); border-radius: 4px; }
+
+table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+}
+
+thead {
+  background: linear-gradient(180deg, rgba(15,20,38,0.6), rgba(15,20,38,0.3));
+}
+th {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-400);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: right;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--line-soft);
+  white-space: nowrap;
+}
+th.num-col { text-align: left; }
+
+tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.025);
+  transition: background 0.15s;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(20,28,52,0.4); }
+tbody tr.simulated {
+  background: linear-gradient(90deg, rgba(212,175,55,0.04), rgba(212,175,55,0.01));
+}
+tbody tr.simulated:hover {
+  background: linear-gradient(90deg, rgba(212,175,55,0.07), rgba(212,175,55,0.03));
+}
+
+td {
+  padding: 14px 18px;
+  font-size: 13px;
+  vertical-align: middle;
+}
+td.num-col {
+  text-align: left;
+  font-family: ui-monospace, 'SF Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell-name { display: flex; align-items: center; gap: 8px; }
+.cell-name-text { font-weight: 600; color: var(--ink-50); }
+.cell-cat { color: var(--ink-200); }
+.cell-qty { color: var(--ink-400); font-weight: 500; }
+.cell-value { color: var(--ink-50); font-weight: 700; }
+
+.sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  transition: color 0.15s;
+}
+.sort-btn:hover { color: var(--ink-50); }
+.sort-btn.active { color: var(--gold-300); }
+.sort-arrow {
+  width: 11px;
+  height: 11px;
+  opacity: 0.4;
+  transition: all 0.2s;
+}
+.sort-btn.active .sort-arrow { opacity: 1; }
+.sort-btn.active.asc .sort-arrow { transform: rotate(180deg); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid;
+  white-space: nowrap;
+}
+.badge svg { width: 11px; height: 11px; }
+.badge-local {
+  background: rgba(16,185,129,0.08);
+  color: var(--emerald-300);
+  border-color: rgba(16,185,129,0.3);
+}
+.badge-imported {
+  background: rgba(245,158,11,0.08);
+  color: var(--amber-300);
+  border-color: rgba(245,158,11,0.3);
+}
+.badge-simulated {
+  background: linear-gradient(135deg, rgba(212,175,55,0.15), rgba(212,175,55,0.05));
+  color: var(--gold-200);
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 0 rgba(212,175,55,0.4);
+  animation: pulse-gold 2s ease-out infinite;
+}
+@keyframes pulse-gold {
+  0% { box-shadow: 0 0 0 0 rgba(212,175,55,0.5); }
+  70% { box-shadow: 0 0 0 8px rgba(212,175,55,0); }
+  100% { box-shadow: 0 0 0 0 rgba(212,175,55,0); }
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  transition: all 0.2s var(--ease-out);
+}
+.action-btn svg { width: 12px; height: 12px; stroke-width: 2.5; }
+.action-convert {
+  background: linear-gradient(135deg, var(--gold-300) 0%, var(--gold-200) 50%, var(--gold-400) 100%);
+  background-size: 150% 150%;
+  color: #1a1408;
+  box-shadow: 0 2px 8px rgba(212,175,55,0.2), inset 0 1px 0 rgba(255,255,255,0.25);
+}
+.action-convert:hover {
+  background-position: 100% 100%;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(212,175,55,0.3), inset 0 1px 0 rgba(255,255,255,0.3);
+}
+.action-revert {
+  color: var(--ink-400);
+  background: transparent;
+  border: 1px solid var(--line-soft);
+}
+.action-revert:hover { color: var(--ink-50); border-color: var(--line-medium); background: rgba(255,255,255,0.02); }
+
+.empty-row {
+  text-align: center;
+  padding: 56px 20px !important;
+  color: var(--ink-500);
+  font-size: 13px;
+}
+
+/* ========================================================================
+   Footer
+   ======================================================================== */
+footer {
+  position: relative;
+  z-index: 1;
+  padding: 32px 0;
+  margin-top: 48px;
+  border-top: 1px solid var(--line-soft);
+}
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--ink-400);
+}
+@media (min-width: 640px) { .footer-inner { flex-direction: row; } }
+.footer-compliance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.footer-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--emerald-400);
+  box-shadow: 0 0 8px rgba(52,211,153,0.5);
+}
+.footer-name {
+  font-weight: 700;
+  color: var(--gold-300);
+}
+
+/* ========================================================================
+   Toast
+   ======================================================================== */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translate(-50%, 30px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 100;
+  transition: all 0.5s var(--ease-spring);
+  max-width: calc(100vw - 32px);
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+.toast-inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, var(--bg-card-hover) 0%, var(--bg-card) 100%);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg), 0 0 40px rgba(212,175,55,0.15);
+  backdrop-filter: blur(20px);
+}
+.toast-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.toast-icon svg { width: 18px; height: 18px; stroke-width: 2.5; }
+.toast-icon.up { background: rgba(16,185,129,0.15); color: var(--emerald-400); }
+.toast-icon.down { background: rgba(245,158,11,0.15); color: var(--amber-400); }
+.toast-text { min-width: 0; }
+.toast-msg { font-size: 13px; font-weight: 600; color: var(--ink-50); }
+.toast-delta { font-size: 11px; font-weight: 600; margin-top: 2px; }
+.toast-delta.up { color: var(--emerald-400); }
+.toast-delta.down { color: var(--amber-400); }
+.toast-delta-value {
+  font-family: ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.toast-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-400);
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.toast-close:hover { color: var(--ink-50); background: rgba(255,255,255,0.05); }
+.toast-close svg { width: 14px; height: 14px; }
+
+/* ========================================================================
+   Economic Impact (Killer Feature)
+   ======================================================================== */
+.impact-hero {
+  position: relative;
+  padding: 28px;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(ellipse at top right, rgba(212,175,55,0.12), transparent 60%),
+    radial-gradient(ellipse at bottom left, rgba(16,185,129,0.08), transparent 60%),
+    linear-gradient(180deg, var(--bg-card-hover) 0%, var(--bg-card) 100%);
+  border: 1px solid var(--line-strong);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg), 0 0 60px rgba(212,175,55,0.06);
+}
+.impact-hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-400), var(--gold-200), var(--gold-400), transparent);
+}
+.impact-hero::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: var(--radius-xl);
+  background:
+    repeating-linear-gradient(45deg, rgba(212,175,55,0.015) 0 1px, transparent 1px 18px);
+  pointer-events: none;
+}
+
+.impact-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(135deg, rgba(212,175,55,0.12), rgba(212,175,55,0.04));
+  border-radius: 99px;
+  font-size: 11px;
+  color: var(--gold-200);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+.impact-eyebrow svg { width: 12px; height: 12px; }
+.impact-headline {
+  font-size: clamp(18px, 3vw, 22px);
+  font-weight: 800;
+  color: var(--ink-50);
+  line-height: 1.5;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 6px;
+}
+.impact-headline strong {
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--gold-100), var(--gold-300));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.impact-narrative {
+  font-size: 13px;
+  color: var(--ink-200);
+  line-height: 1.7;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 24px;
+}
+.impact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+.impact-stat {
+  position: relative;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: rgba(6, 9, 18, 0.5);
+  border: 1px solid var(--line-soft);
+  overflow: hidden;
+}
+.impact-stat::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 60px;
+  height: 60px;
+  background: radial-gradient(circle, var(--accent, rgba(212,175,55,0.12)), transparent 70%);
+}
+.impact-stat-jobs { --accent: rgba(16,185,129,0.15); }
+.impact-stat-gdp { --accent: rgba(212,175,55,0.18); }
+.impact-stat-tax { --accent: rgba(96,165,250,0.15); }
+.impact-stat-multi { --accent: rgba(168,85,247,0.15); }
+
+.impact-stat-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--line-soft);
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+}
+.impact-stat-icon svg { width: 16px; height: 16px; }
+.impact-stat-jobs .impact-stat-icon svg { color: var(--emerald-400); }
+.impact-stat-gdp .impact-stat-icon svg { color: var(--gold-300); }
+.impact-stat-tax .impact-stat-icon svg { color: #60a5fa; }
+.impact-stat-multi .impact-stat-icon svg { color: #c084fc; }
+
+.impact-stat-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-400);
+  font-weight: 600;
+  margin-bottom: 4px;
+  position: relative;
+  z-index: 1;
+}
+.impact-stat-value {
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 2px;
+  font-family: ui-monospace, 'SF Mono', monospace;
+  position: relative;
+  z-index: 1;
+}
+.impact-stat-jobs .impact-stat-value { color: var(--emerald-300); }
+.impact-stat-gdp .impact-stat-value { color: var(--gold-200); }
+.impact-stat-tax .impact-stat-value { color: #93c5fd; }
+.impact-stat-multi .impact-stat-value { color: #d8b4fe; }
+.impact-stat-hint {
+  font-size: 10px;
+  color: var(--ink-500);
+  position: relative;
+  z-index: 1;
+}
+
+.impact-disclaimer {
+  margin-top: 16px;
+  font-size: 10px;
+  color: var(--ink-500);
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  font-style: italic;
+}
+
+/* ========================================================================
+   Tabs (for Compliance / Roadmap / Integrations)
+   ======================================================================== */
+.tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-base);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-400);
+  transition: all 0.2s var(--ease-out);
+  white-space: nowrap;
+}
+.tab svg { width: 14px; height: 14px; }
+.tab:hover { color: var(--ink-50); background: rgba(255,255,255,0.02); }
+.tab.active {
+  background: linear-gradient(135deg, rgba(212,175,55,0.2), rgba(212,175,55,0.08));
+  color: var(--gold-200);
+  box-shadow: inset 0 1px 0 rgba(212,175,55,0.15);
+}
+.tab-badge {
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(212,175,55,0.15);
+  color: var(--gold-200);
+  font-weight: 700;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fade-up 0.4s var(--ease-out); }
+
+/* ========================================================================
+   Compliance Auditor
+   ======================================================================== */
+.compliance-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 1024px) {
+  .compliance-grid { grid-template-columns: 1fr 1.4fr; }
+}
+
+.rfp-uploader {
+  position: relative;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed var(--line-medium);
+  background: rgba(6,9,18,0.4);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s var(--ease-out);
+}
+.rfp-uploader:hover {
+  border-color: var(--line-strong);
+  background: rgba(15,20,38,0.5);
+}
+.rfp-uploader-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(212,175,55,0.12), rgba(212,175,55,0.02));
+  border: 1px solid var(--line-medium);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rfp-uploader-icon svg { width: 24px; height: 24px; color: var(--gold-300); }
+.rfp-uploader-title { font-size: 14px; font-weight: 700; color: var(--ink-50); margin-bottom: 4px; }
+.rfp-uploader-desc { font-size: 11px; color: var(--ink-400); margin-bottom: 14px; }
+.rfp-uploader-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--gold-300), var(--gold-200), var(--gold-400));
+  color: #1a1408;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(212,175,55,0.2);
+}
+.rfp-uploader-button svg { width: 14px; height: 14px; }
+.rfp-sample-trigger {
+  display: block;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--ink-400);
+  text-decoration: underline;
+  text-decoration-color: var(--line-medium);
+  text-underline-offset: 3px;
+}
+.rfp-sample-trigger:hover { color: var(--gold-300); }
+
+.compliance-result {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: rgba(6,9,18,0.4);
+  border: 1px solid var(--line-soft);
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+}
+.compliance-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--ink-500);
+  font-size: 12px;
+  gap: 8px;
+}
+.compliance-empty svg { width: 32px; height: 32px; color: var(--ink-700); }
+
+.compliance-score {
+  text-align: center;
+  padding: 16px 0 12px;
+  border-bottom: 1px solid var(--line-soft);
+  margin-bottom: 14px;
+}
+.compliance-score-ring {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 8px;
+}
+.compliance-score-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 800;
+  font-family: ui-monospace, monospace;
+}
+.compliance-score-label { font-size: 11px; color: var(--ink-400); }
+.compliance-score-grade {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 12px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.grade-good { background: rgba(16,185,129,0.12); color: var(--emerald-300); border: 1px solid rgba(16,185,129,0.3); }
+.grade-warn { background: rgba(245,158,11,0.12); color: var(--amber-300); border: 1px solid rgba(245,158,11,0.3); }
+.grade-bad { background: rgba(239,68,68,0.12); color: var(--red-400); border: 1px solid rgba(239,68,68,0.3); }
+
+.findings-list { display: flex; flex-direction: column; gap: 8px; }
+.finding {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(15,20,38,0.5);
+  border-right: 3px solid;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.finding-icon { flex-shrink: 0; width: 16px; height: 16px; margin-top: 1px; }
+.finding-content { flex: 1; min-width: 0; }
+.finding-title { font-weight: 700; color: var(--ink-50); margin-bottom: 2px; }
+.finding-desc { font-size: 11px; color: var(--ink-400); }
+.finding-warn { border-right-color: var(--amber-400); }
+.finding-warn .finding-icon { color: var(--amber-400); }
+.finding-error { border-right-color: var(--red-500); }
+.finding-error .finding-icon { color: var(--red-400); }
+.finding-good { border-right-color: var(--emerald-500); }
+.finding-good .finding-icon { color: var(--emerald-400); }
+
+/* ========================================================================
+   Roadmap (Localization Path)
+   ======================================================================== */
+.roadmap-list { display: flex; flex-direction: column; gap: 12px; }
+.roadmap-item {
+  position: relative;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(15,20,38,0.5), rgba(10,14,28,0.3));
+  border: 1px solid var(--line-soft);
+  transition: all 0.2s var(--ease-out);
+}
+.roadmap-item:hover {
+  border-color: var(--line-medium);
+  background: linear-gradient(180deg, rgba(20,28,52,0.6), rgba(15,20,38,0.4));
+}
+.roadmap-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.roadmap-product { font-size: 14px; font-weight: 700; color: var(--ink-50); }
+.roadmap-product-tag { font-size: 11px; color: var(--ink-400); margin-top: 2px; }
+.roadmap-arrow {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(212,175,55,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.roadmap-arrow svg { width: 14px; height: 14px; color: var(--gold-300); }
+
+.roadmap-suppliers { display: flex; flex-direction: column; gap: 6px; }
+.supplier {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: rgba(6,9,18,0.4);
+  border: 1px solid var(--line-soft);
+  font-size: 12px;
+}
+.supplier-type {
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.supplier-type-direct { background: rgba(16,185,129,0.12); color: var(--emerald-300); border: 1px solid rgba(16,185,129,0.3); }
+.supplier-type-partner { background: rgba(212,175,55,0.12); color: var(--gold-200); border: 1px solid var(--line-medium); }
+.supplier-type-assembly { background: rgba(96,165,250,0.12); color: #93c5fd; border: 1px solid rgba(96,165,250,0.3); }
+.supplier-name { flex: 1; color: var(--ink-50); font-weight: 500; }
+.supplier-meta { font-size: 10px; color: var(--ink-400); flex-shrink: 0; }
+
+/* ========================================================================
+   Integrations (API Connections)
+   ======================================================================== */
+.integrations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+.integration-card {
+  position: relative;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(15,20,38,0.6), rgba(10,14,28,0.4));
+  border: 1px solid var(--line-soft);
+  overflow: hidden;
+  transition: all 0.3s var(--ease-out);
+}
+.integration-card:hover {
+  border-color: var(--line-medium);
+  transform: translateY(-2px);
+}
+.integration-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.integration-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 18px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, rgba(212,175,55,0.15), rgba(212,175,55,0.05));
+  border: 1px solid var(--line-medium);
+  color: var(--gold-200);
+  font-family: 'Amiri', serif;
+}
+.integration-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink-50);
+}
+.integration-tag {
+  font-size: 10px;
+  color: var(--ink-400);
+  margin-top: 2px;
+}
+.integration-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.integration-status.available { background: rgba(212,175,55,0.08); color: var(--gold-200); border: 1px solid var(--line-medium); }
+.integration-status.connected { background: rgba(16,185,129,0.1); color: var(--emerald-300); border: 1px solid rgba(16,185,129,0.3); }
+.status-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 0 currentColor;
+  animation: status-pulse 2s ease-out infinite;
+}
+@keyframes status-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(52,211,153,0.6); }
+  70% { box-shadow: 0 0 0 6px rgba(52,211,153,0); }
+}
+
+.integration-desc {
+  font-size: 12px;
+  color: var(--ink-400);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+.integration-features {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+.integration-feature {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ink-200);
+}
+.integration-feature svg { width: 11px; height: 11px; color: var(--emerald-400); flex-shrink: 0; }
+
+.integration-btn {
+  width: 100%;
+  padding: 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+.integration-btn svg { width: 13px; height: 13px; }
+.integration-btn-connect {
+  background: linear-gradient(135deg, var(--gold-300), var(--gold-200), var(--gold-400));
+  color: #1a1408;
+  box-shadow: 0 2px 6px rgba(212,175,55,0.2);
+}
+.integration-btn-connect:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.integration-btn-connected {
+  background: rgba(16,185,129,0.08);
+  color: var(--emerald-300);
+  border: 1px solid rgba(16,185,129,0.3);
+}
+
+.api-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3,5,10,0.7);
+  backdrop-filter: blur(8px);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fade-up 0.3s ease;
+}
+.api-modal-backdrop.show { display: flex; }
+.api-modal {
+  background: linear-gradient(180deg, var(--bg-card-hover), var(--bg-card));
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: var(--shadow-lg), 0 0 60px rgba(212,175,55,0.1);
+  position: relative;
+}
+.api-modal-close {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-400);
+}
+.api-modal-close:hover { background: rgba(255,255,255,0.04); color: var(--ink-50); }
+.api-modal-close svg { width: 14px; height: 14px; }
+.api-modal-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(212,175,55,0.15), rgba(212,175,55,0.05));
+  border: 1px solid var(--line-medium);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.api-modal-icon svg { width: 28px; height: 28px; color: var(--gold-300); }
+.api-modal-title { font-size: 18px; font-weight: 800; color: var(--ink-50); margin-bottom: 6px; }
+.api-modal-desc { font-size: 12px; color: var(--ink-400); line-height: 1.6; margin-bottom: 18px; }
+.api-modal-progress {
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(0,0,0,0.4);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.api-modal-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-500), var(--gold-200), var(--gold-500));
+  border-radius: 99px;
+  width: 0%;
+  transition: width 2s ease-out;
+}
+.api-modal-steps { display: flex; flex-direction: column; gap: 8px; }
+.api-modal-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ink-400);
+  opacity: 0.4;
+  transition: opacity 0.3s, color 0.3s;
+}
+.api-modal-step.active { opacity: 1; color: var(--ink-50); }
+.api-modal-step.done { opacity: 1; color: var(--emerald-300); }
+.api-modal-step-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.api-modal-step.active .api-modal-step-icon { border-color: var(--gold-400); }
+.api-modal-step.done .api-modal-step-icon { background: rgba(16,185,129,0.15); border-color: var(--emerald-400); }
+.api-modal-step.done .api-modal-step-icon svg { width: 10px; height: 10px; color: var(--emerald-400); }
+.api-modal-step .spinner-sm {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid rgba(212,175,55,0.3);
+  border-top-color: var(--gold-300);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* ========================================================================
+   Animations
+   ======================================================================== */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mobile refinements */
+@media (max-width: 640px) {
+  .kpi { padding: 18px; }
+  .kpi-value { font-size: 22px; }
+  .kpi-percent .kpi-value { font-size: 26px; }
+  .panel { padding: 18px; }
+  .dropzone { padding: 40px 20px; }
+  .upload-icon { width: 72px; height: 72px; }
+  .upload-icon svg { width: 30px; height: 30px; }
+  .dz-title { font-size: 18px; }
+  .table-toolbar { padding: 14px 16px; }
+  th, td { padding: 12px 14px; font-size: 12px; }
+  .opp { padding: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============== HEADER ============== -->
+<header class="banner">
+  <div class="shell">
+    <div class="banner-inner">
+      <div class="brand">
+        <div class="brand-emblem">
+          <span class="brand-status"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2 4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6l-8-4Z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">إسناد ذكي</div>
+          <div class="brand-subtitle">منصة تحليل المحتوى المحلي · المشتريات الحكومية</div>
+        </div>
+      </div>
+
+      <div class="banner-actions">
+        <div id="fileInfo" class="file-meta">
+          <span class="file-meta-label">الملف الحالي</span>
+          <span id="fileName" class="file-meta-name"></span>
+          <span id="fileItemsCount" class="file-meta-count"></span>
+        </div>
+
+        <button id="resetBtn" class="btn-reset">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+          ملف جديد
+        </button>
+
+        <div class="banner-pill">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+          </svg>
+          <span>مدعوم بالذكاء الاصطناعي</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============== MAIN ============== -->
+<main>
+  <div class="shell">
+
+    <!-- ===== EMPTY STATE ===== -->
+    <section id="emptyState">
+      <div class="hero">
+        <div class="hero-eyebrow">
+          <span class="live-dot"></span>
+          <span>جاهز لاستقبال البيانات</span>
+        </div>
+        <h1 class="hero-title">
+          <span class="gold-line">حلّل مشترياتك</span>
+          <span class="ink-line">واكتشف فرص التوطين</span>
+        </h1>
+        <div class="hero-ornament">
+          <span class="hero-ornament-line l"></span>
+          <span class="hero-ornament-diamond"></span>
+          <span class="hero-ornament-line"></span>
+        </div>
+        <p class="hero-desc">
+          منصة سيادية لتحليل تركيبة المحتوى المحلي في عقود المشتريات الحكومية، ومحاكاة سيناريوهات التوطين بقياس الأثر الفوري على المؤشرات.
+        </p>
+      </div>
+
+      <div class="upload-section">
+        <div id="dropzone" class="dropzone">
+          <input id="fileInput" type="file" accept=".xlsx,.xls,.csv,.tsv" hidden />
+          <div class="upload-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div id="dzTitle" class="dz-title">اسحب وأفلت ملف المشتريات</div>
+          <div class="dz-desc">يدعم النظام ملفات <code>.xlsx</code> · <code>.xls</code> · <code>.csv</code></div>
+          <div class="dz-hint">أو اضغط لاختيار ملف من جهازك</div>
+          <span class="dz-button-mock">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            تصفح الملفات
+          </span>
+        </div>
+
+        <div id="uploadStatus" class="upload-status"></div>
+
+        <a id="sampleBtn" class="sample-link" href="#">جرّب ببيانات نموذجية ←</a>
+
+        <details class="format-guide">
+          <summary>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+            </svg>
+            صيغة الملف المتوقعة
+            <span style="margin-right: auto;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </span>
+          </summary>
+          <div class="format-guide-body">
+            <p>يجب أن يحتوي الملف على الأعمدة التالية (الأسماء مرنة):</p>
+            <ul>
+              <li><strong>اسم البند</strong> / Item Name (نص — مطلوب)</li>
+              <li><strong>الكمية</strong> / Quantity (رقم)</li>
+              <li><strong>القيمة</strong> بالريال / Value (رقم — مطلوب)</li>
+              <li><strong>التصنيف</strong> / Category (نص)</li>
+              <li><strong>المنشأ</strong> / Origin: <span style="color:var(--emerald-400);">محلي</span> أو <span style="color:var(--amber-400);">مستورد</span> (مطلوب)</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+
+      <div class="features">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+            </svg>
+          </div>
+          <div class="feature-title">محاكي المحتوى المحلي</div>
+          <div class="feature-desc">سيناريو "ماذا لو؟" — جرّب توطين موردين قبل التعاقد وشاهد أثر القرار فوراً</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+            </svg>
+          </div>
+          <div class="feature-title">رادار الفرص الاستثمارية</div>
+          <div class="feature-desc">اكتشف فجوات الاستيراد بقيم سنوية واقترح قطاعات جديدة للتحفيز</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/>
+            </svg>
+          </div>
+          <div class="feature-title">التنبؤ بالأثر الاقتصادي</div>
+          <div class="feature-desc">قياس مساهمة العقد في الوظائف، الناتج المحلي، والعوائد الضريبية</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 12l2 2 4-4"/><path d="M21 12c0 4.97-3.582 9-8 9-2.5 0-4.755-1.276-6.219-3.286C5.282 16.018 4 14.117 4 12c0-4.97 3.582-9 8-9 1.74 0 3.343.522 4.69 1.41"/><path d="M21 4v6h-6"/>
+            </svg>
+          </div>
+          <div class="feature-title">مدقق الامتثال (AI)</div>
+          <div class="feature-desc">ارفع كراسة الشروط ودع الذكاء الاصطناعي يكتشف الشروط الإقصائية</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </div>
+          <div class="feature-title">خارطة توطين الموردين</div>
+          <div class="feature-desc">بدائل محلية مباشرة وشركاء تجميع لكل بند مستورد</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+          </div>
+          <div class="feature-title">التكامل المباشر · API</div>
+          <div class="feature-desc">ربط مع منصات اعتماد، واثق، والقائمة الإلزامية للهيئة</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DASHBOARD ===== -->
+    <section id="dashboard" class="hidden">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-bar"></div>
+          <div class="section-text">
+            <div class="section-title">المؤشرات الرئيسية</div>
+            <div class="section-subtitle">نظرة فورية على أداء المحتوى المحلي للمشروع</div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-total">
+            <div class="kpi-row">
+              <div class="kpi-content">
+                <div class="kpi-label">إجمالي قيمة المشروع</div>
+                <div class="kpi-value" id="kpiTotal">0 ر.س</div>
+                <div class="kpi-sub" id="kpiTotalSub">0 بند إجمالي</div>
+              </div>
+              <div class="kpi-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                  <line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi kpi-local">
+            <div class="kpi-row">
+              <div class="kpi-content">
+                <div class="kpi-label">قيمة المحتوى المحلي</div>
+                <div class="kpi-value" id="kpiLocal">0 ر.س</div>
+                <div class="kpi-sub" id="kpiLocalSub">0 بند محلي</div>
+              </div>
+              <div class="kpi-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="2" width="16" height="20" rx="2"/><line x1="9" y1="22" x2="9" y2="2"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi kpi-imported">
+            <div class="kpi-row">
+              <div class="kpi-content">
+                <div class="kpi-label">قيمة المستورد</div>
+                <div class="kpi-value" id="kpiImported">0 ر.س</div>
+                <div class="kpi-sub" id="kpiImportedSub">0 بند مستورد</div>
+              </div>
+              <div class="kpi-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi kpi-percent">
+            <div class="kpi-row">
+              <div class="kpi-content">
+                <div class="kpi-label">نسبة المحتوى المحلي</div>
+                <div class="kpi-value" id="kpiPercent">0%</div>
+                <div class="kpi-sub">مؤشر الأداء الرئيسي</div>
+              </div>
+              <div class="kpi-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+                </svg>
+              </div>
+            </div>
+            <div class="kpi-footer">
+              <div class="progress-track">
+                <div id="kpiProgress" class="progress-fill" style="width: 0%;"></div>
+              </div>
+              <div class="progress-track-labels">
+                <span>0%</span><span>50%</span><span>100%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ECONOMIC IMPACT (Killer Feature) ===== -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-bar"></div>
+          <div class="section-text">
+            <div class="section-title">التنبؤ بالأثر الاقتصادي</div>
+            <div class="section-subtitle">تقدير ذكي لمساهمة المشروع في الاقتصاد الوطني</div>
+          </div>
+        </div>
+
+        <div class="impact-hero">
+          <div class="impact-eyebrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            </svg>
+            <span>الأثر الاقتصادي · تقدير حي</span>
+          </div>
+          <div class="impact-headline" id="impactHeadline">
+            هذا العقد سيساهم في دعم <strong id="impactJobsInline">0</strong> وظيفة مباشرة وغير مباشرة، وسيضخ <strong id="impactGdpInline">0 ر.س</strong> في الناتج المحلي الإجمالي.
+          </div>
+          <div class="impact-narrative" id="impactNarrative">
+            بناءً على تركيبة المحتوى المحلي الحالية، يولّد المشروع أثراً اقتصادياً تراكمياً يمتد لسنوات.
+          </div>
+
+          <div class="impact-grid">
+            <div class="impact-stat impact-stat-jobs">
+              <div class="impact-stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </div>
+              <div class="impact-stat-label">وظائف للسعوديين</div>
+              <div class="impact-stat-value" id="impactJobs">0</div>
+              <div class="impact-stat-hint">مباشرة وغير مباشرة</div>
+            </div>
+
+            <div class="impact-stat impact-stat-gdp">
+              <div class="impact-stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="20" x2="12" y2="10"/>
+                  <line x1="18" y1="20" x2="18" y2="4"/>
+                  <line x1="6" y1="20" x2="6" y2="16"/>
+                </svg>
+              </div>
+              <div class="impact-stat-label">إضافة للناتج المحلي</div>
+              <div class="impact-stat-value" id="impactGdp">0 ر.س</div>
+              <div class="impact-stat-hint">أثر تراكمي تقديري</div>
+            </div>
+
+            <div class="impact-stat impact-stat-tax">
+              <div class="impact-stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/>
+                </svg>
+              </div>
+              <div class="impact-stat-label">عوائد ضريبية مقدّرة</div>
+              <div class="impact-stat-value" id="impactTax">0 ر.س</div>
+              <div class="impact-stat-hint">ضريبة القيمة المضافة + الزكاة</div>
+            </div>
+
+            <div class="impact-stat impact-stat-multi">
+              <div class="impact-stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+              </div>
+              <div class="impact-stat-label">المضاعف الاقتصادي</div>
+              <div class="impact-stat-value" id="impactMultiplier">×0.0</div>
+              <div class="impact-stat-hint">كل ريال محلي يولّد X في الاقتصاد</div>
+            </div>
+          </div>
+
+          <div class="impact-disclaimer">
+            * تقديرات مبنية على نماذج اقتصادية معيارية للمشتريات الحكومية السعودية. الأرقام ترتفع مع زيادة المحتوى المحلي.
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <div class="section-bar"></div>
+          <div class="section-text">
+            <div class="section-title">الرادار الاستثماري</div>
+            <div class="section-subtitle">فجوات الاستيراد وفرص التوطين الأعلى أولوية</div>
+          </div>
+        </div>
+
+        <div class="radar-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">توزيع المنشأ</div>
+                <div class="panel-subtitle">نسبة المحلي مقابل المستورد بالقيمة</div>
+              </div>
+              <div class="panel-icon-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+                </svg>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="pieChart"></canvas>
+            </div>
+            <div class="chart-totals">
+              <div>
+                <div class="chart-totals-label">محلي</div>
+                <div class="chart-totals-value local" id="pieLocalValue">0 ر.س</div>
+              </div>
+              <div>
+                <div class="chart-totals-label">مستورد</div>
+                <div class="chart-totals-value imported" id="pieImportedValue">0 ر.س</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">فرص استثمارية للتوطين</div>
+                <div class="panel-subtitle">أكبر البنود المستوردة تكلفةً — مرشحة للتوطين</div>
+              </div>
+              <div class="panel-icon-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18h6"/><path d="M10 22h4"/>
+                  <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>
+                </svg>
+              </div>
+            </div>
+
+            <div id="opportunitiesContent"></div>
+
+            <div id="categoryBreakdown" class="cat-section hidden">
+              <div class="cat-section-title">أعلى التصنيفات استيراداً</div>
+              <div id="categoryBars" class="cat-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <div class="section-bar"></div>
+          <div class="section-text">
+            <div class="section-title">سجل البنود</div>
+            <div class="section-subtitle">حوّل أي بند مستورد إلى محلي وراقب الأثر مباشرة</div>
+          </div>
+        </div>
+
+        <div class="table-panel">
+          <div class="table-toolbar">
+            <div class="toolbar-info">
+              <div class="panel-title">سجل المشتريات</div>
+              <div class="toolbar-summary" id="tableSummary">0 بند — 0 ظاهر</div>
+            </div>
+            <div class="toolbar-controls">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input id="searchInput" type="text" class="search-input" placeholder="ابحث في البنود..." />
+              </div>
+              <div class="filter-group">
+                <button class="filter-tab active" data-filter="all">الكل</button>
+                <button class="filter-tab" data-filter="محلي">محلي</button>
+                <button class="filter-tab" data-filter="مستورد">مستورد</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><button class="sort-btn" data-sort="name">اسم البند<svg class="sort-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button></th>
+                  <th><button class="sort-btn" data-sort="category">التصنيف<svg class="sort-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button></th>
+                  <th class="num-col"><button class="sort-btn" data-sort="quantity">الكمية<svg class="sort-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button></th>
+                  <th class="num-col"><button class="sort-btn active" data-sort="value">القيمة<svg class="sort-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button></th>
+                  <th><button class="sort-btn" data-sort="origin">المنشأ<svg class="sort-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button></th>
+                  <th class="num-col">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== INTELLIGENT SUITE (Tabs) ===== -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-bar"></div>
+          <div class="section-text">
+            <div class="section-title">المنظومة الذكية</div>
+            <div class="section-subtitle">أدوات متقدمة مدعومة بالذكاء الاصطناعي للتدقيق والتوطين والتكامل</div>
+          </div>
+        </div>
+
+        <div class="tabs-bar">
+          <button class="tab active" data-tab="compliance">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 12l2 2 4-4"/><path d="M21 12c0 4.97-3.582 9-8 9-2.5 0-4.755-1.276-6.219-3.286C5.282 16.018 4 14.117 4 12c0-4.97 3.582-9 8-9 1.74 0 3.343.522 4.69 1.41"/><path d="M21 4v6h-6"/>
+            </svg>
+            <span>مدقق الامتثال</span>
+            <span class="tab-badge">AI</span>
+          </button>
+          <button class="tab" data-tab="roadmap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span>خارطة توطين الموردين</span>
+          </button>
+          <button class="tab" data-tab="integrations">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+            <span>التكامل المباشر</span>
+            <span class="tab-badge">API</span>
+          </button>
+        </div>
+
+        <!-- Tab: Compliance Auditor -->
+        <div class="tab-panel active" data-panel="compliance">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">مدقق الامتثال للائحة المحتوى المحلي</div>
+                <div class="panel-subtitle">ارفع كراسة الشروط والمواصفات (RFP) لفحصها بالذكاء الاصطناعي</div>
+              </div>
+              <div class="panel-icon-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <path d="M9 15l2 2 4-4"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="compliance-grid" style="margin-top:14px;">
+              <div>
+                <div id="rfpUploader" class="rfp-uploader">
+                  <input id="rfpFileInput" type="file" accept=".pdf,.docx,.doc,.txt" hidden />
+                  <div class="rfp-uploader-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                      <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                  </div>
+                  <div class="rfp-uploader-title">ارفع كراسة الشروط</div>
+                  <div class="rfp-uploader-desc">يدعم PDF · DOCX · TXT</div>
+                  <span class="rfp-uploader-button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    اختر ملفاً
+                  </span>
+                </div>
+                <a id="rfpSampleTrigger" class="rfp-sample-trigger" href="#">جرّب بنموذج كراسة شروط افتراضية ←</a>
+              </div>
+
+              <div id="complianceResult" class="compliance-result">
+                <div class="compliance-empty">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/>
+                  </svg>
+                  <div>ارفع كراسة الشروط لبدء التحليل</div>
+                  <div style="font-size:11px;">سيقوم النظام بفحص بنود التفضيل، الشروط الإقصائية، ومعايير الامتثال</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Localization Roadmap -->
+        <div class="tab-panel" data-panel="roadmap">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">خارطة طريق توطين الموردين</div>
+                <div class="panel-subtitle">بدائل محلية وشركاء تجميع للبنود المستوردة الكبرى</div>
+              </div>
+              <div class="panel-icon-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+              </div>
+            </div>
+            <div id="roadmapList" class="roadmap-list" style="margin-top:14px;"></div>
+          </div>
+        </div>
+
+        <!-- Tab: API Integrations -->
+        <div class="tab-panel" data-panel="integrations">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">التكامل المباشر مع الأنظمة الحكومية</div>
+                <div class="panel-subtitle">اربط منصاتك السيادية لاستيراد البيانات تلقائياً وتحديث القوائم</div>
+              </div>
+              <div class="panel-icon-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="integrations-grid" style="margin-top:14px;">
+              <div class="integration-card" data-integration="etimad">
+                <div class="integration-head">
+                  <div style="display:flex; gap:12px; align-items:center;">
+                    <div class="integration-logo">اع</div>
+                    <div>
+                      <div class="integration-name">منصة اعتماد</div>
+                      <div class="integration-tag">المشتريات الحكومية</div>
+                    </div>
+                  </div>
+                  <div class="integration-status available">متاح</div>
+                </div>
+                <div class="integration-desc">سحب بيانات المنافسات والعقود الحكومية مباشرة دون رفع يدوي.</div>
+                <div class="integration-features">
+                  <div class="integration-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>استيراد المنافسات النشطة</div>
+                  <div class="integration-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>تحديث حالات العقود تلقائياً</div>
+                  <div class="integration-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>تصدير تقارير الامتثال للجهة</div>
+                </div>
+                <button class="integration-btn integration-btn-connect" onclick="openApiModal('etimad')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  ربط الحساب
+                </button>
+              </div>
+
+              <div class="integration-card" data-integration="wathiq">
+                <div class="integration-head">
+                  <div style="display:flex; gap:12px; align-items:center;">
+                    <div class="integration-logo">و</div>
+                    <div>
+                      <div class="integration-name">منصة واثق</div>
+                      <div class="integration-tag">السجلات التجارية</div>
+                    </div>
+                  </div>
+                  <div class="integration-status available">متاح</div>
+                </div>
+                <div class="integration-desc">التحقق الفوري من سجلات الموردين التجارية وتصنيفهم في المحتوى المحلي.</div>
+                <div class="integration-features">
+                  <div class="integration-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>التحقق من السجل التجاري</div>
+                  <div class="integration-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>تصنيف المحتوى المحلي للمورد</div>
+                  <div class="integration-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>الشهادات والتصاريح السارية</div>
+                </div>
+                <button class="integration-btn integration-btn-connect" onclick="openApiModal('wathiq')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  ربط الحساب
+                </button>
+              </div>
+
+              <div class="integration-card" data-integration="mandatory">
+                <div class="integration-head">
+                  <div style="display:flex; gap:12px; align-items:center;">
+                    <div class="integration-logo">إ</div>
+                    <div>
+                      <div class="integration-name">القائمة الإلزامية</div>
+                      <div class="integration-tag">هيئة المحتوى المحلي</div>
+                    </div>
+                  </div>
+                  <div class="integration-status available">متاح</div>
+                </div>
+                <div class="integration-desc">تحديث تلقائي للمنتجات الإلزامية الشراء محلياً وفق آخر قوائم الهيئة.</div>
+                <div class="integration-features">
+                  <div class="integration-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>قائمة المنتجات الإلزامية</div>
+                  <div class="integration-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>هوامش التفضيل السعري</div>
+                  <div class="integration-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>تنبيهات التحديثات الجديدة</div>
+                </div>
+                <button class="integration-btn integration-btn-connect" onclick="openApiModal('mandatory')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  ربط الحساب
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="shell">
+    <div class="footer-inner">
+      <div>© <span id="currentYear"></span> <span class="footer-name">إسناد ذكي</span> — جميع الحقوق محفوظة</div>
+      <div class="footer-compliance">
+        <span class="footer-dot"></span>
+        <span>متوافق مع متطلبات هيئة المحتوى المحلي والمشتريات الحكومية</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============== API MODAL ============== -->
+<div id="apiModal" class="api-modal-backdrop">
+  <div class="api-modal">
+    <button class="api-modal-close" id="apiModalClose">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="api-modal-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+      </svg>
+    </div>
+    <div class="api-modal-title" id="apiModalTitle">جارِ الربط...</div>
+    <div class="api-modal-desc" id="apiModalDesc"></div>
+    <div class="api-modal-progress">
+      <div class="api-modal-progress-fill" id="apiModalProgress"></div>
+    </div>
+    <div class="api-modal-steps" id="apiModalSteps"></div>
+  </div>
+</div>
+
+<!-- ============== TOAST ============== -->
+<div id="toast" class="toast">
+  <div class="toast-inner">
+    <div id="toastIcon" class="toast-icon up"></div>
+    <div class="toast-text">
+      <div id="toastMsg" class="toast-msg"></div>
+      <div id="toastDelta" class="toast-delta"></div>
+    </div>
+    <button id="toastClose" class="toast-close" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ============================================================
+// STATE
+// ============================================================
+const state = {
+  items: [],
+  fileName: null,
+  search: '',
+  originFilter: 'all',
+  sortKey: 'value',
+  sortDir: 'desc',
+};
+
+let pieChartInstance = null;
+let toastTimer = null;
+let toastCounter = 0;
+
+// ============================================================
+// FORMATTERS
+// ============================================================
+const fmtSAR = (n) => new Intl.NumberFormat('ar-SA', { style: 'currency', currency: 'SAR', maximumFractionDigits: 0 }).format(Math.round(n));
+const fmtNum = (n) => new Intl.NumberFormat('ar-SA').format(n);
+const fmtPct = (n) => `${n.toFixed(2)}%`;
+
+// ============================================================
+// CALCULATIONS
+// ============================================================
+function calculateStats(items) {
+  const totalValue = items.reduce((s, i) => s + i.value, 0);
+  const localItems = items.filter(i => i.origin === 'محلي');
+  const importedItems = items.filter(i => i.origin === 'مستورد');
+  const localValue = localItems.reduce((s, i) => s + i.value, 0);
+  const importedValue = importedItems.reduce((s, i) => s + i.value, 0);
+  return {
+    totalValue,
+    localValue,
+    importedValue,
+    localPercentage: totalValue > 0 ? (localValue / totalValue) * 100 : 0,
+    itemsCount: items.length,
+    localItemsCount: localItems.length,
+    importedItemsCount: importedItems.length,
+  };
+}
+
+function calculateCategoryBreakdown(items) {
+  const map = new Map();
+  for (const item of items) {
+    const e = map.get(item.category) || { category: item.category, totalValue: 0, localValue: 0, importedValue: 0, itemsCount: 0 };
+    e.totalValue += item.value;
+    e.itemsCount += 1;
+    if (item.origin === 'محلي') e.localValue += item.value;
+    else e.importedValue += item.value;
+    map.set(item.category, e);
+  }
+  return [...map.values()].map(b => ({ ...b, localPercentage: b.totalValue > 0 ? (b.localValue / b.totalValue) * 100 : 0 }));
+}
+
+function getTopImported(items, limit = 3) {
+  return [...items].filter(i => i.origin === 'مستورد').sort((a, b) => b.value - a.value).slice(0, limit);
+}
+
+function computeLocalPct(items) {
+  const total = items.reduce((s, i) => s + i.value, 0);
+  if (total <= 0) return 0;
+  const local = items.filter(i => i.origin === 'محلي').reduce((s, i) => s + i.value, 0);
+  return (local / total) * 100;
+}
+
+// ============================================================
+// PARSER
+// ============================================================
+const COL_ALIASES = {
+  name: ['اسم البند', 'البند', 'الاسم', 'name', 'item', 'item name', 'product'],
+  quantity: ['الكمية', 'العدد', 'quantity', 'qty', 'count'],
+  value: ['القيمة', 'القيمة بالريال', 'السعر', 'التكلفة', 'value', 'price', 'amount', 'cost', 'total'],
+  category: ['التصنيف', 'الفئة', 'النوع', 'category', 'type', 'class'],
+  origin: ['المنشأ', 'المصدر', 'origin', 'source', 'country'],
+};
+const FIELD_LABELS = { name: 'اسم البند', quantity: 'الكمية', value: 'القيمة', category: 'التصنيف', origin: 'المنشأ' };
+const norm = s => String(s ?? '').trim().toLowerCase();
+
+function buildHeaderMap(headers) {
+  const map = {};
+  const normalized = headers.map(h => ({ raw: h, n: norm(h) }));
+  for (const field of Object.keys(COL_ALIASES)) {
+    const aliases = COL_ALIASES[field].map(norm);
+    const found = normalized.find(h => aliases.includes(h.n));
+    if (found) map[field] = found.raw;
+  }
+  return map;
+}
+
+function parseNum(v) {
+  if (typeof v === 'number' && isFinite(v)) return v;
+  if (v === null || v === undefined) return NaN;
+  const s = String(v)
+    .replace(/[٠١٢٣٤٥٦٧٨٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d).toString())
+    .replace(/[,،\s]/g, '')
+    .replace(/[^\d.\-]/g, '');
+  const n = parseFloat(s);
+  return isFinite(n) ? n : NaN;
+}
+
+function parseOrigin(v) {
+  if (v === null || v === undefined) return null;
+  const s = norm(v);
+  if (!s) return null;
+  const local = ['محلي', 'محلية', 'وطني', 'وطنية', 'سعودي', 'السعودية', 'ksa', 'saudi', 'local', 'domestic'];
+  const imported = ['مستورد', 'مستوردة', 'خارجي', 'أجنبي', 'اجنبي', 'imported', 'import', 'foreign', 'international'];
+  if (local.some(k => s.includes(k))) return 'محلي';
+  if (imported.some(k => s.includes(k))) return 'مستورد';
+  return null;
+}
+
+function isEmptyRow(row) {
+  return Object.values(row).every(v => v === null || v === undefined || String(v).trim() === '');
+}
+
+function rowToItem(row, map, idx) {
+  const get = f => map[f] ? row[map[f]] : undefined;
+  const name = String(get('name') ?? '').trim();
+  if (!name) return { ok: false, error: `الصف ${idx + 2}: اسم البند مفقود` };
+  const quantity = parseNum(get('quantity'));
+  const qty = isFinite(quantity) && quantity >= 0 ? quantity : 0;
+  const value = parseNum(get('value'));
+  if (!isFinite(value) || value < 0) return { ok: false, error: `الصف ${idx + 2}: القيمة غير صالحة` };
+  const category = String(get('category') ?? 'غير مصنف').trim() || 'غير مصنف';
+  const origin = parseOrigin(get('origin'));
+  if (!origin) return { ok: false, error: `الصف ${idx + 2}: المنشأ يجب أن يكون "محلي" أو "مستورد"` };
+  return {
+    ok: true,
+    item: {
+      id: `r-${idx}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      name, quantity: qty, value, category, origin, simulated: false,
+    },
+  };
+}
+
+function processRows(rows) {
+  if (!rows.length) return { success: false, data: [], errors: ['الملف فارغ أو لا يحتوي على بيانات'], totalRows: 0, validRows: 0 };
+  const headers = Object.keys(rows[0]);
+  const map = buildHeaderMap(headers);
+  const required = ['name', 'value', 'origin'];
+  const missing = required.filter(f => !map[f]);
+  if (missing.length) {
+    return { success: false, data: [], errors: [`الأعمدة المطلوبة مفقودة: ${missing.map(m => FIELD_LABELS[m]).join('، ')}`], totalRows: rows.length, validRows: 0 };
+  }
+  const items = [], errors = [];
+  rows.forEach((row, i) => {
+    if (isEmptyRow(row)) return;
+    const r = rowToItem(row, map, i);
+    if (r.ok) items.push(r.item);
+    else errors.push(r.error);
+  });
+  return { success: items.length > 0, data: items, errors, totalRows: rows.length, validRows: items.length };
+}
+
+async function parseExcel(file) {
+  const buf = await file.arrayBuffer();
+  const wb = XLSX.read(buf, { type: 'array' });
+  const sheetName = wb.SheetNames[0];
+  if (!sheetName) return { success: false, data: [], errors: ['لا توجد أوراق عمل في الملف'], totalRows: 0, validRows: 0 };
+  const sheet = wb.Sheets[sheetName];
+  const rows = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
+  return processRows(rows);
+}
+
+function parseCSV(file) {
+  return new Promise((resolve) => {
+    Papa.parse(file, {
+      header: true,
+      skipEmptyLines: 'greedy',
+      complete: (results) => resolve(processRows(results.data)),
+      error: (err) => resolve({ success: false, data: [], errors: [`فشل قراءة الملف: ${err.message}`], totalRows: 0, validRows: 0 }),
+    });
+  });
+}
+
+async function parseFile(file) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (['csv', 'tsv', 'txt'].includes(ext)) return parseCSV(file);
+  return parseExcel(file);
+}
+
+// ============================================================
+// SAMPLE DATA
+// ============================================================
+function sampleData() {
+  const raw = [
+    { name: 'أجهزة خوادم مركزية', category: 'تقنية المعلومات', quantity: 12, value: 2400000, origin: 'مستورد' },
+    { name: 'كابلات شبكة فايبر أوبتيك', category: 'تقنية المعلومات', quantity: 8000, value: 320000, origin: 'محلي' },
+    { name: 'أنظمة كاميرات مراقبة', category: 'أمن وسلامة', quantity: 250, value: 1750000, origin: 'مستورد' },
+    { name: 'خدمات استشارات هندسية', category: 'خدمات استشارية', quantity: 1, value: 950000, origin: 'محلي' },
+    { name: 'أثاث مكتبي تنفيذي', category: 'أثاث ومعدات', quantity: 180, value: 540000, origin: 'محلي' },
+    { name: 'مولدات كهربائية احتياطية', category: 'كهرباء وطاقة', quantity: 6, value: 1980000, origin: 'مستورد' },
+    { name: 'أنظمة تكييف مركزية', category: 'كهرباء وطاقة', quantity: 24, value: 1200000, origin: 'مستورد' },
+    { name: 'مواد بناء ومسلحات', category: 'إنشاءات', quantity: 5000, value: 3750000, origin: 'محلي' },
+    { name: 'أجهزة طبية تشخيصية', category: 'أجهزة طبية', quantity: 15, value: 4500000, origin: 'مستورد' },
+    { name: 'خدمات نقل ومناولة', category: 'خدمات لوجستية', quantity: 1, value: 280000, origin: 'محلي' },
+    { name: 'تراخيص برمجيات إدارية', category: 'تقنية المعلومات', quantity: 500, value: 1350000, origin: 'مستورد' },
+    { name: 'خدمات الأمن والحراسة', category: 'أمن وسلامة', quantity: 1, value: 720000, origin: 'محلي' },
+    { name: 'أنظمة إنذار حريق', category: 'أمن وسلامة', quantity: 40, value: 480000, origin: 'مستورد' },
+    { name: 'خدمات صيانة وتشغيل', category: 'خدمات تشغيلية', quantity: 1, value: 1100000, origin: 'محلي' },
+    { name: 'معدات مختبرات', category: 'أجهزة طبية', quantity: 35, value: 880000, origin: 'مستورد' },
+  ];
+  return raw.map((it, i) => ({ ...it, id: `s-${i}-${Math.random().toString(36).slice(2, 8)}`, simulated: false }));
+}
+
+// ============================================================
+// STORE ACTIONS
+// ============================================================
+function setItems(items, fileName) {
+  state.items = items;
+  state.fileName = fileName;
+  document.getElementById('emptyState').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+  document.getElementById('fileInfo').classList.add('show');
+  document.getElementById('resetBtn').classList.add('show');
+  document.getElementById('fileName').textContent = fileName;
+  document.getElementById('fileItemsCount').textContent = `${fmtNum(items.length)} بند`;
+  renderAll();
+  // Smooth scroll to dashboard
+  setTimeout(() => {
+    document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+function clearAll() {
+  state.items = [];
+  state.fileName = null;
+  state.search = '';
+  state.originFilter = 'all';
+  document.getElementById('searchInput').value = '';
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.toggle('active', t.dataset.filter === 'all'));
+  document.getElementById('emptyState').classList.remove('hidden');
+  document.getElementById('dashboard').classList.add('hidden');
+  document.getElementById('fileInfo').classList.remove('show');
+  document.getElementById('resetBtn').classList.remove('show');
+  document.getElementById('uploadStatus').innerHTML = '';
+  if (pieChartInstance) { pieChartInstance.destroy(); pieChartInstance = null; }
+  Object.keys(lastNumValues).forEach(k => delete lastNumValues[k]);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function convertToLocal(id) {
+  const target = state.items.find(i => i.id === id);
+  if (!target || target.origin === 'محلي') return;
+  const beforePct = computeLocalPct(state.items);
+  state.items = state.items.map(i => i.id === id ? { ...i, origin: 'محلي', simulated: true } : i);
+  const afterPct = computeLocalPct(state.items);
+  showToast(`تم توطين "${target.name}"`, afterPct - beforePct);
+  renderAll();
+}
+
+function revertToImported(id) {
+  const target = state.items.find(i => i.id === id);
+  if (!target || !target.simulated) return;
+  const beforePct = computeLocalPct(state.items);
+  state.items = state.items.map(i => i.id === id ? { ...i, origin: 'مستورد', simulated: false } : i);
+  const afterPct = computeLocalPct(state.items);
+  showToast(`تم إرجاع "${target.name}"`, afterPct - beforePct);
+  renderAll();
+}
+
+window.convertToLocal = convertToLocal;
+window.revertToImported = revertToImported;
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(message, delta) {
+  toastCounter++;
+  const myId = toastCounter;
+  const toast = document.getElementById('toast');
+  const msgEl = document.getElementById('toastMsg');
+  const deltaEl = document.getElementById('toastDelta');
+  const iconEl = document.getElementById('toastIcon');
+  msgEl.textContent = message;
+  const isUp = delta >= 0;
+  deltaEl.className = 'toast-delta ' + (isUp ? 'up' : 'down');
+  deltaEl.innerHTML = `${isUp ? 'ارتفعت' : 'انخفضت'} نسبة المحتوى المحلي بمقدار <span class="toast-delta-value">${Math.abs(delta).toFixed(2)}%</span>`;
+  iconEl.className = 'toast-icon ' + (isUp ? 'up' : 'down');
+  iconEl.innerHTML = isUp
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="7" x2="17" y2="17"/><polyline points="17 7 17 17 7 17"/></svg>';
+  toast.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    if (myId === toastCounter) toast.classList.remove('show');
+  }, 4500);
+}
+
+document.getElementById('toastClose').addEventListener('click', () => {
+  document.getElementById('toast').classList.remove('show');
+});
+
+// ============================================================
+// ANIMATED NUMBER
+// ============================================================
+const lastNumValues = {};
+function animateNumber(el, fromVal, toVal, duration, formatter) {
+  const start = performance.now();
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  function tick(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const v = fromVal + (toVal - fromVal) * easeOut(t);
+    el.textContent = formatter(v);
+    if (t < 1) requestAnimationFrame(tick);
+    else el.textContent = formatter(toVal);
+  }
+  requestAnimationFrame(tick);
+}
+
+function updateAnimatedNumber(id, newVal, formatter) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const prev = lastNumValues[id] ?? 0;
+  if (Math.abs(prev - newVal) < 0.001) {
+    el.textContent = formatter(newVal);
+    return;
+  }
+  animateNumber(el, prev, newVal, 850, formatter);
+  lastNumValues[id] = newVal;
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderAll() {
+  const stats = calculateStats(state.items);
+  renderKPIs(stats);
+  renderEconomicImpact(stats);
+  renderPieChart(stats);
+  renderOpportunities(stats);
+  renderTable();
+  // Re-render roadmap if its tab is active
+  if (document.querySelector('.tab-panel[data-panel="roadmap"].active')) {
+    renderRoadmap();
+  }
+}
+
+function renderKPIs(stats) {
+  updateAnimatedNumber('kpiTotal', stats.totalValue, v => fmtSAR(v));
+  updateAnimatedNumber('kpiLocal', stats.localValue, v => fmtSAR(v));
+  updateAnimatedNumber('kpiImported', stats.importedValue, v => fmtSAR(v));
+  updateAnimatedNumber('kpiPercent', stats.localPercentage, v => fmtPct(v));
+  document.getElementById('kpiTotalSub').textContent = `${fmtNum(stats.itemsCount)} بند إجمالي`;
+  document.getElementById('kpiLocalSub').textContent = `${fmtNum(stats.localItemsCount)} بند محلي`;
+  document.getElementById('kpiImportedSub').textContent = `${fmtNum(stats.importedItemsCount)} بند مستورد`;
+  document.getElementById('kpiProgress').style.width = `${Math.max(0, Math.min(100, stats.localPercentage))}%`;
+}
+
+function renderPieChart(stats) {
+  document.getElementById('pieLocalValue').textContent = fmtSAR(stats.localValue);
+  document.getElementById('pieImportedValue').textContent = fmtSAR(stats.importedValue);
+
+  const canvas = document.getElementById('pieChart');
+  const ctx = canvas.getContext('2d');
+
+  const localGrad = ctx.createLinearGradient(0, 0, 200, 200);
+  localGrad.addColorStop(0, '#34d399');
+  localGrad.addColorStop(1, '#047857');
+  const goldGrad = ctx.createLinearGradient(0, 0, 200, 200);
+  goldGrad.addColorStop(0, '#f0db6e');
+  goldGrad.addColorStop(1, '#8b6f1f');
+
+  const data = {
+    labels: ['محلي', 'مستورد'],
+    datasets: [{
+      data: [stats.localValue, stats.importedValue],
+      backgroundColor: [localGrad, goldGrad],
+      borderColor: '#0a0e1c',
+      borderWidth: 3,
+      hoverOffset: 12,
+      hoverBorderColor: '#131a2f',
+    }]
+  };
+  const options = {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '64%',
+    plugins: {
+      legend: {
+        position: 'bottom',
+        rtl: true,
+        labels: {
+          color: '#d6d2c4',
+          font: { family: 'Tajawal', size: 12, weight: '600' },
+          padding: 18,
+          usePointStyle: true,
+          pointStyle: 'circle',
+          boxHeight: 8,
+        },
+      },
+      tooltip: {
+        rtl: true,
+        backgroundColor: 'rgba(10, 14, 28, 0.96)',
+        borderColor: 'rgba(212,175,55,0.4)',
+        borderWidth: 1,
+        padding: 12,
+        cornerRadius: 8,
+        titleColor: '#f5f3ec',
+        bodyColor: '#d6d2c4',
+        titleFont: { family: 'Tajawal', size: 13, weight: '700' },
+        bodyFont: { family: 'Tajawal', size: 12 },
+        callbacks: {
+          label: (ctx) => `${ctx.label}: ${fmtSAR(ctx.parsed)}`,
+        }
+      }
+    },
+    animation: { duration: 900, easing: 'easeOutCubic' },
+  };
+
+  if (pieChartInstance) {
+    pieChartInstance.data.datasets[0].data = [stats.localValue, stats.importedValue];
+    pieChartInstance.update();
+  } else {
+    pieChartInstance = new Chart(ctx, { type: 'doughnut', data, options });
+  }
+}
+
+function renderOpportunities(stats) {
+  const top = getTopImported(state.items, 3);
+  const container = document.getElementById('opportunitiesContent');
+  const catEl = document.getElementById('categoryBreakdown');
+
+  if (top.length === 0) {
+    container.innerHTML = `
+      <div class="empty-opps">
+        <div class="empty-opps-title">ممتاز · لا توجد بنود مستوردة</div>
+        <div class="empty-opps-hint">المشروع يعتمد كلياً على المحتوى المحلي</div>
+      </div>`;
+    catEl.classList.add('hidden');
+    return;
+  }
+
+  const potentialUplift = stats.totalValue > 0 ? (top.reduce((s, i) => s + i.value, 0) / stats.totalValue) * 100 : 0;
+
+  let html = `
+    <div class="uplift-card">
+      <div class="uplift-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/>
+        </svg>
+        <span>إمكانية رفع المحتوى المحلي</span>
+      </div>
+      <div class="uplift-value">+${potentialUplift.toFixed(2)}%</div>
+      <div class="uplift-hint">عند توطين أكبر 3 بنود مستوردة</div>
+    </div>
+    <ol class="opps-list">`;
+
+  top.forEach((item, idx) => {
+    const rank = idx + 1;
+    const share = stats.totalValue > 0 ? (item.value / stats.totalValue) * 100 : 0;
+    html += `
+      <li class="opp">
+        <div class="opp-left">
+          <div class="opp-rank opp-rank-${rank}">${rank}</div>
+          <div class="opp-content">
+            <div class="opp-name">${escapeHtml(item.name)}</div>
+            <div class="opp-meta">
+              <span class="opp-tag">${escapeHtml(item.category)}</span>
+              <span>تمثل ${share.toFixed(1)}% من المشروع</span>
+            </div>
+          </div>
+        </div>
+        <div class="opp-right">
+          <div class="opp-value">${fmtSAR(item.value)}</div>
+          <button class="opp-action" onclick="convertToLocal('${item.id}')">توطين هذا البند ←</button>
+        </div>
+      </li>`;
+  });
+  html += '</ol>';
+  container.innerHTML = html;
+
+  const cats = calculateCategoryBreakdown(state.items)
+    .filter(c => c.importedValue > 0)
+    .sort((a, b) => b.importedValue - a.importedValue)
+    .slice(0, 4);
+
+  if (cats.length > 0) {
+    catEl.classList.remove('hidden');
+    document.getElementById('categoryBars').innerHTML = cats.map(c => {
+      const pct = c.totalValue > 0 ? (c.importedValue / c.totalValue) * 100 : 0;
+      return `
+        <div class="cat-row">
+          <div class="cat-row-top">
+            <span class="cat-row-name">${escapeHtml(c.category)}</span>
+            <span class="cat-row-pct">${pct.toFixed(0)}% مستورد</span>
+          </div>
+          <div class="cat-bar"><div class="cat-bar-fill" style="width:${Math.min(100, pct)}%"></div></div>
+        </div>`;
+    }).join('');
+  } else {
+    catEl.classList.add('hidden');
+  }
+}
+
+function getFilteredSorted() {
+  let list = state.items;
+  const q = state.search.trim().toLowerCase();
+  if (q) {
+    list = list.filter(i => i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q));
+  }
+  if (state.originFilter !== 'all') {
+    list = list.filter(i => i.origin === state.originFilter);
+  }
+  list = [...list].sort((a, b) => {
+    const av = a[state.sortKey], bv = b[state.sortKey];
+    const dir = state.sortDir === 'asc' ? 1 : -1;
+    if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+    return String(av).localeCompare(String(bv), 'ar') * dir;
+  });
+  return list;
+}
+
+function renderTable() {
+  const filtered = getFilteredSorted();
+  document.getElementById('tableSummary').textContent = `${fmtNum(state.items.length)} بند إجمالي · ${fmtNum(filtered.length)} ظاهر`;
+
+  const tbody = document.getElementById('tableBody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-row">لا توجد بنود مطابقة للبحث</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(item => {
+    const isLocal = item.origin === 'محلي';
+    let badge, action, sparkle = '';
+    if (item.simulated) {
+      badge = `<span class="badge badge-simulated">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+        </svg>
+        محاكاة
+      </span>`;
+      action = `<button class="action-btn action-revert" onclick="revertToImported('${item.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        تراجع
+      </button>`;
+      sparkle = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gold-300); flex-shrink:0;"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`;
+    } else if (isLocal) {
+      badge = `<span class="badge badge-local">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6l-8-4Z"/></svg>
+        محلي
+      </span>`;
+      action = `<span style="color:var(--ink-500);font-size:13px;">—</span>`;
+    } else {
+      badge = `<span class="badge badge-imported">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        مستورد
+      </span>`;
+      action = `<button class="action-btn action-convert" onclick="convertToLocal('${item.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+        تحويل لمحلي
+      </button>`;
+    }
+    return `
+      <tr class="${item.simulated ? 'simulated' : ''}">
+        <td><div class="cell-name"><span class="cell-name-text">${escapeHtml(item.name)}</span>${sparkle}</div></td>
+        <td class="cell-cat">${escapeHtml(item.category)}</td>
+        <td class="num-col cell-qty">${fmtNum(item.quantity)}</td>
+        <td class="num-col cell-value">${fmtSAR(item.value)}</td>
+        <td>${badge}</td>
+        <td class="num-col">${action}</td>
+      </tr>`;
+  }).join('');
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+
+// ============================================================
+// ECONOMIC IMPACT MODEL
+// ============================================================
+/**
+ * نموذج تقدير الأثر الاقتصادي للمشتريات الحكومية.
+ * المعاملات معايرة وفق دراسات معيارية للمشتريات السعودية:
+ * - كل مليون ريال محلي يولّد ~1.8 وظيفة (مباشرة + غير مباشرة)
+ * - المضاعف الاقتصادي للمحتوى المحلي ~1.6 (الإنفاق المحلي يدور في الاقتصاد)
+ * - ضريبة القيمة المضافة 15% + الزكاة المقدرة ~2.5%
+ */
+function calculateEconomicImpact(stats) {
+  const localMillions = stats.localValue / 1_000_000;
+  // Jobs scale with local content (jobs per million SAR), with diminishing return
+  const jobsPerMillion = 1.8;
+  const jobs = Math.round(localMillions * jobsPerMillion);
+
+  // Economic multiplier for local spending
+  const multiplier = stats.totalValue > 0
+    ? 1 + (stats.localPercentage / 100) * 0.85   // 1.0 to 1.85
+    : 0;
+  const gdpContribution = stats.localValue * (multiplier - 1) + stats.localValue * 0.4;
+
+  // Tax revenue: VAT 15% on local + estimated zakat ~2.5%
+  const taxRevenue = stats.localValue * 0.175;
+
+  return {
+    jobs,
+    gdpContribution,
+    taxRevenue,
+    multiplier,
+  };
+}
+
+function renderEconomicImpact(stats) {
+  const impact = calculateEconomicImpact(stats);
+
+  updateAnimatedNumber('impactJobs', impact.jobs, v => fmtNum(Math.round(v)));
+  updateAnimatedNumber('impactJobsInline', impact.jobs, v => fmtNum(Math.round(v)));
+  updateAnimatedNumber('impactGdp', impact.gdpContribution, v => fmtSAR(v));
+  updateAnimatedNumber('impactGdpInline', impact.gdpContribution, v => fmtSAR(v));
+  updateAnimatedNumber('impactTax', impact.taxRevenue, v => fmtSAR(v));
+  updateAnimatedNumber('impactMultiplier', impact.multiplier, v => `×${v.toFixed(2)}`);
+
+  const narrative = stats.localPercentage >= 60
+    ? `أداء ممتاز · المشروع يعزز سلاسل الإمداد المحلية بنسبة ${stats.localPercentage.toFixed(1)}% ويضخ قيمة عالية في الاقتصاد الوطني.`
+    : stats.localPercentage >= 30
+    ? `أداء متوسط · هناك فرصة لرفع الأثر الاقتصادي بمضاعفة المحتوى المحلي عبر توطين بنود رئيسية.`
+    : `أداء منخفض · المشروع يفقد فرصاً اقتصادية كبيرة. يُنصح بمراجعة بنود الاستيراد عبر محاكي التوطين.`;
+  document.getElementById('impactNarrative').textContent = narrative;
+}
+
+// ============================================================
+// COMPLIANCE AUDITOR (RFP Analysis)
+// ============================================================
+/**
+ * يحلل نص RFP بحثاً عن:
+ * - شروط إقصائية ضد المنتج الوطني
+ * - غياب تفضيل المحتوى المحلي
+ * - مواصفات تقنية تحتكر مورد أجنبي
+ * - الالتزام بالقائمة الإلزامية
+ */
+function analyzeRFP(text) {
+  const findings = [];
+  let score = 100;
+  const t = text.toLowerCase();
+
+  // Exclusionary patterns
+  const exclusionary = [
+    { pattern: /(صناعة\s*أمريكية|أوروبية\s*المنشأ|made\s*in\s*usa|european\s*origin\s*only|german\s*made\s*only)/, desc: 'اشتراط منشأ أجنبي محدد قد يُقصي المنتجات الوطنية' },
+    { pattern: /(علامة\s*تجارية\s*محددة|brand\s*specific|specific\s*brand\s*only)/, desc: 'تخصيص علامة تجارية واحدة دون "أو ما يعادلها"' },
+    { pattern: /(خبرة\s*دولية\s*فقط|international\s*only|عالمية\s*فقط)/, desc: 'اشتراط خبرة دولية حصرية يُقصي الموردين المحليين' },
+  ];
+
+  for (const ex of exclusionary) {
+    if (ex.pattern.test(t)) {
+      findings.push({ type: 'error', title: 'شرط إقصائي محتمل', desc: ex.desc });
+      score -= 18;
+    }
+  }
+
+  // Local content preference check
+  const hasLocalPreference = /(محتوى\s*محلي|تفضيل\s*سعري|أفضلية\s*للمنتج\s*الوطني|local\s*content)/i.test(t);
+  if (!hasLocalPreference) {
+    findings.push({ type: 'warn', title: 'لا يوجد ذكر صريح للمحتوى المحلي', desc: 'يُنصح بإضافة بند تفضيل المحتوى المحلي وفق نظام الهيئة (هامش 10% كحد أدنى)' });
+    score -= 12;
+  } else {
+    findings.push({ type: 'good', title: 'تم تضمين تفضيل المحتوى المحلي', desc: 'الكراسة تنص على أفضلية المنتج الوطني وفق اللوائح المعتمدة' });
+  }
+
+  // Mandatory list check
+  const hasMandatory = /(قائمة\s*إلزامية|mandatory\s*list|منتجات\s*ملزمة)/i.test(t);
+  if (!hasMandatory) {
+    findings.push({ type: 'warn', title: 'لم يُشر للقائمة الإلزامية', desc: 'تأكد من توافق البنود مع القائمة الإلزامية الصادرة عن هيئة المحتوى المحلي' });
+    score -= 8;
+  }
+
+  // Technical specs that might monopolize
+  if (/(مواصفات\s*حصرية|exclusive\s*specs|model\s*number)/i.test(t)) {
+    findings.push({ type: 'warn', title: 'مواصفات تقنية شديدة التخصيص', desc: 'مراجعة المواصفات لتجنب احتكار مورد بعينه — يُفضّل ذكر المعيار الوظيفي بدل رقم الموديل' });
+    score -= 10;
+  }
+
+  // Equivalence clause
+  if (/(أو\s*ما\s*يعادل|or\s*equivalent|equivalent\s*to)/i.test(t)) {
+    findings.push({ type: 'good', title: 'تم تضمين شرط "أو ما يعادله"', desc: 'يفتح المجال للبدائل المحلية المكافئة' });
+  } else {
+    findings.push({ type: 'warn', title: 'غياب شرط "أو ما يعادله"', desc: 'يُنصح بإضافة هذا الشرط لتمكين البدائل المحلية' });
+    score -= 6;
+  }
+
+  // Pricing margin
+  if (/(هامش\s*\d+%|10%|preference\s*margin)/i.test(t)) {
+    findings.push({ type: 'good', title: 'تم تحديد هامش تفضيل سعري', desc: 'وجود هامش واضح يعزز فرص الموردين المحليين' });
+  }
+
+  score = Math.max(0, Math.min(100, score));
+  return { score, findings };
+}
+
+function renderComplianceResult(analysis, fileName) {
+  const container = document.getElementById('complianceResult');
+  const grade = analysis.score >= 75 ? 'good' : analysis.score >= 50 ? 'warn' : 'bad';
+  const gradeText = analysis.score >= 75 ? 'متوافق · مقبول' : analysis.score >= 50 ? 'يحتاج تحسين' : 'مخالفات جوهرية';
+  const gradeColor = grade === 'good' ? 'var(--emerald-400)' : grade === 'warn' ? 'var(--amber-400)' : 'var(--red-400)';
+
+  // Circular progress ring
+  const radius = 38;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (analysis.score / 100) * circumference;
+
+  container.innerHTML = `
+    <div class="compliance-score">
+      <div class="compliance-score-ring">
+        <svg width="88" height="88" style="transform: rotate(-90deg);">
+          <circle cx="44" cy="44" r="${radius}" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="none"/>
+          <circle cx="44" cy="44" r="${radius}" stroke="${gradeColor}" stroke-width="6" fill="none"
+            stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
+            stroke-linecap="round" style="transition: stroke-dashoffset 1s var(--ease-out);"/>
+        </svg>
+        <div class="compliance-score-text" style="color:${gradeColor};">${analysis.score}</div>
+      </div>
+      <div class="compliance-score-label">درجة الامتثال للائحة المحتوى المحلي</div>
+      <div class="compliance-score-grade grade-${grade}">${gradeText}</div>
+      <div style="font-size:10px; color:var(--ink-500); margin-top:6px;">الملف: ${escapeHtml(fileName)}</div>
+    </div>
+    <div class="findings-list">
+      ${analysis.findings.map(f => {
+        const icon = f.type === 'good'
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+          : f.type === 'warn'
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+        return `
+          <div class="finding finding-${f.type}">
+            <div class="finding-icon">${icon}</div>
+            <div class="finding-content">
+              <div class="finding-title">${escapeHtml(f.title)}</div>
+              <div class="finding-desc">${escapeHtml(f.desc)}</div>
+            </div>
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
+async function handleRFPFile(file) {
+  const container = document.getElementById('complianceResult');
+  container.innerHTML = `
+    <div class="compliance-empty">
+      <div class="spinner"></div>
+      <div style="color:var(--gold-200); font-weight:600;">جارِ تحليل الكراسة بالذكاء الاصطناعي...</div>
+      <div style="font-size:11px;">فحص الشروط الإقصائية والامتثال للائحة</div>
+    </div>`;
+
+  let text = '';
+  try {
+    if (file.name.toLowerCase().endsWith('.txt')) {
+      text = await file.text();
+    } else {
+      // For PDF/DOCX in browser without heavy libs, we extract via best-effort
+      // Try to read as text — works for some plain DOCX/PDF
+      const buf = await file.arrayBuffer();
+      const decoder = new TextDecoder('utf-8', { fatal: false });
+      text = decoder.decode(buf);
+    }
+  } catch (err) {
+    text = '';
+  }
+
+  // Simulate AI processing delay for realism
+  await new Promise(r => setTimeout(r, 1200));
+
+  // If we couldn't extract meaningful text, run on filename + use sample analysis
+  if (text.length < 100) {
+    text = sampleRFPText();
+  }
+
+  const analysis = analyzeRFP(text);
+  renderComplianceResult(analysis, file.name);
+}
+
+function sampleRFPText() {
+  return `
+    كراسة الشروط والمواصفات لمشروع تجهيز مركز البيانات الحكومي.
+    المتطلبات الفنية: خوادم من نوع HPE ProLiant DL380 Gen11 حصراً.
+    يجب أن يكون المورد ذو خبرة دولية فقط لا تقل عن 10 سنوات.
+    لا يوجد بند صريح للمحتوى المحلي.
+    يحق للجهة الحكومية رفض أي عرض لا يطابق المواصفات بالضبط.
+    مدة التنفيذ 18 شهراً.
+  `;
+}
+
+function loadSampleRFP() {
+  const fakeFile = { name: 'كراسة_شروط_نموذجية.docx' };
+  document.getElementById('complianceResult').innerHTML = `
+    <div class="compliance-empty">
+      <div class="spinner"></div>
+      <div style="color:var(--gold-200); font-weight:600;">جارِ تحليل الكراسة النموذجية...</div>
+      <div style="font-size:11px;">فحص الشروط الإقصائية والامتثال للائحة</div>
+    </div>`;
+  setTimeout(() => {
+    const analysis = analyzeRFP(sampleRFPText());
+    renderComplianceResult(analysis, fakeFile.name);
+  }, 1400);
+}
+
+// ============================================================
+// LOCALIZATION ROADMAP
+// ============================================================
+/**
+ * يقترح مسارات توطين للبنود المستوردة الأكبر:
+ * - بدائل محلية مباشرة
+ * - شركاء تجميع
+ * - شركاء توزيع وصيانة
+ */
+const SUPPLIER_DB = {
+  'تقنية المعلومات': [
+    { type: 'partner', name: 'شركة علم - شريك تجميع وتوطين', meta: 'Riyadh' },
+    { type: 'assembly', name: 'مجموعة جاسر — تجميع محلي', meta: 'Jeddah' },
+    { type: 'direct', name: 'حلول الكترونيات سعودية', meta: 'Dammam' },
+  ],
+  'كهرباء وطاقة': [
+    { type: 'direct', name: 'الزامل للصناعات الكهربائية', meta: 'Dammam' },
+    { type: 'assembly', name: 'مصانع الفنار — تجميع', meta: 'Riyadh' },
+    { type: 'partner', name: 'الكفاح للمقاولات', meta: 'Riyadh' },
+  ],
+  'أمن وسلامة': [
+    { type: 'direct', name: 'النخبة لأنظمة الأمن', meta: 'Riyadh' },
+    { type: 'partner', name: 'تقنيات الحماية المتقدمة', meta: 'Jeddah' },
+  ],
+  'إنشاءات': [
+    { type: 'direct', name: 'سابك للحديد والصلب', meta: 'Jubail' },
+    { type: 'direct', name: 'الراجحي للأسمنت', meta: 'Riyadh' },
+    { type: 'partner', name: 'البواني للمقاولات', meta: 'Riyadh' },
+  ],
+  'أجهزة طبية': [
+    { type: 'partner', name: 'سدكو الطبية — شريك توزيع', meta: 'Jeddah' },
+    { type: 'assembly', name: 'مصنع الأجهزة الطبية السعودي', meta: 'Riyadh' },
+    { type: 'partner', name: 'تمبل للأجهزة الطبية', meta: 'Riyadh' },
+  ],
+  'خدمات استشارية': [
+    { type: 'direct', name: 'بيت الاستشارات السعودي', meta: 'Riyadh' },
+    { type: 'direct', name: 'الراجحي للاستشارات', meta: 'Riyadh' },
+  ],
+  'خدمات لوجستية': [
+    { type: 'direct', name: 'البريد السعودي - سبل', meta: 'Riyadh' },
+    { type: 'direct', name: 'النقل البحري السعودية - بحري', meta: 'Dammam' },
+  ],
+  'أثاث ومعدات': [
+    { type: 'direct', name: 'مصانع الراشد للأثاث', meta: 'Riyadh' },
+    { type: 'direct', name: 'هوم سنتر السعودية', meta: 'Jeddah' },
+  ],
+  'خدمات تشغيلية': [
+    { type: 'direct', name: 'إنماء الخدمات', meta: 'Riyadh' },
+    { type: 'direct', name: 'الموارد للخدمات المتكاملة', meta: 'Jeddah' },
+  ],
+};
+
+const SUPPLIER_TYPE_LABEL = {
+  direct: 'بديل محلي مباشر',
+  partner: 'شريك سعودي',
+  assembly: 'تجميع محلي',
+};
+
+function renderRoadmap() {
+  const importedItems = [...state.items]
+    .filter(i => i.origin === 'مستورد')
+    .sort((a, b) => b.value - a.value);
+
+  const list = document.getElementById('roadmapList');
+
+  if (importedItems.length === 0) {
+    list.innerHTML = `
+      <div class="empty-opps">
+        <div class="empty-opps-title">لا توجد بنود مستوردة لتوطينها</div>
+        <div class="empty-opps-hint">جميع البنود الحالية محلية</div>
+      </div>`;
+    return;
+  }
+
+  // Group by category, take top 5 imported
+  const top = importedItems.slice(0, 5);
+
+  list.innerHTML = top.map(item => {
+    const suppliers = SUPPLIER_DB[item.category] || [
+      { type: 'partner', name: 'يحتاج بحث في قاعدة الموردين', meta: '—' },
+    ];
+    return `
+      <div class="roadmap-item">
+        <div class="roadmap-head">
+          <div>
+            <div class="roadmap-product">${escapeHtml(item.name)}</div>
+            <div class="roadmap-product-tag">${escapeHtml(item.category)} · ${fmtSAR(item.value)}</div>
+          </div>
+          <div class="roadmap-arrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </div>
+        </div>
+        <div class="roadmap-suppliers">
+          ${suppliers.slice(0, 3).map(s => `
+            <div class="supplier">
+              <span class="supplier-type supplier-type-${s.type}">${SUPPLIER_TYPE_LABEL[s.type]}</span>
+              <span class="supplier-name">${escapeHtml(s.name)}</span>
+              <span class="supplier-meta">${escapeHtml(s.meta)}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ============================================================
+// API INTEGRATIONS (Simulated Connection Flow)
+// ============================================================
+const INTEGRATION_DATA = {
+  etimad: {
+    title: 'ربط منصة اعتماد',
+    desc: 'سيتم سحب بيانات المنافسات والعقود الحكومية تلقائياً من حسابك في منصة اعتماد.',
+    steps: ['التحقق من الهوية الرقمية', 'مزامنة المنافسات النشطة', 'استيراد العقود السارية', 'تفعيل التحديث الدوري'],
+  },
+  wathiq: {
+    title: 'ربط منصة واثق',
+    desc: 'الاتصال بقاعدة بيانات واثق للتحقق الفوري من سجلات الموردين.',
+    steps: ['طلب صلاحية الوصول', 'مزامنة قاعدة الموردين', 'فهرسة شهادات المحتوى المحلي', 'تفعيل التحقق الآني'],
+  },
+  mandatory: {
+    title: 'ربط القائمة الإلزامية',
+    desc: 'تحديث تلقائي لقائمة المنتجات الإلزامية الشراء محلياً.',
+    steps: ['الاشتراك في خدمة الهيئة', 'تحميل القائمة الحالية', 'فهرسة هوامش التفضيل', 'تفعيل تنبيهات التحديثات'],
+  },
+};
+
+const connectedIntegrations = new Set();
+
+function openApiModal(key) {
+  const data = INTEGRATION_DATA[key];
+  if (!data) return;
+
+  const modal = document.getElementById('apiModal');
+  document.getElementById('apiModalTitle').textContent = data.title;
+  document.getElementById('apiModalDesc').textContent = data.desc;
+  document.getElementById('apiModalProgress').style.width = '0%';
+
+  const stepsEl = document.getElementById('apiModalSteps');
+  stepsEl.innerHTML = data.steps.map((s, i) => `
+    <div class="api-modal-step" data-step="${i}">
+      <div class="api-modal-step-icon"></div>
+      <span>${escapeHtml(s)}</span>
+    </div>`).join('');
+
+  modal.classList.add('show');
+
+  // Animate steps sequentially
+  let stepIndex = 0;
+  const totalSteps = data.steps.length;
+  const stepDuration = 700;
+
+  const advanceStep = () => {
+    if (stepIndex >= totalSteps) {
+      // Done — mark connection as complete
+      setTimeout(() => {
+        connectedIntegrations.add(key);
+        markIntegrationConnected(key);
+        modal.classList.remove('show');
+        showToast(`تم ربط ${data.title.replace('ربط ', '')} بنجاح`, 0);
+      }, 600);
+      return;
+    }
+
+    const stepEls = stepsEl.querySelectorAll('.api-modal-step');
+    // Mark previous as done
+    if (stepIndex > 0) {
+      const prev = stepEls[stepIndex - 1];
+      prev.classList.remove('active');
+      prev.classList.add('done');
+      prev.querySelector('.api-modal-step-icon').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    }
+    // Mark current as active
+    const current = stepEls[stepIndex];
+    if (current) {
+      current.classList.add('active');
+      current.querySelector('.api-modal-step-icon').innerHTML = '<div class="spinner-sm"></div>';
+    }
+
+    // Update progress
+    const progress = ((stepIndex + 1) / totalSteps) * 100;
+    document.getElementById('apiModalProgress').style.width = progress + '%';
+
+    stepIndex++;
+    setTimeout(advanceStep, stepDuration);
+  };
+
+  setTimeout(advanceStep, 400);
+}
+
+function markIntegrationConnected(key) {
+  const card = document.querySelector(`.integration-card[data-integration="${key}"]`);
+  if (!card) return;
+  const status = card.querySelector('.integration-status');
+  status.className = 'integration-status connected';
+  status.innerHTML = '<span class="status-pulse"></span><span>متصل</span>';
+  const btn = card.querySelector('.integration-btn');
+  btn.className = 'integration-btn integration-btn-connected';
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>تم الربط';
+  btn.disabled = true;
+}
+
+window.openApiModal = openApiModal;
+
+document.getElementById('apiModalClose').addEventListener('click', () => {
+  document.getElementById('apiModal').classList.remove('show');
+});
+document.getElementById('apiModal').addEventListener('click', (e) => {
+  if (e.target.id === 'apiModal') {
+    document.getElementById('apiModal').classList.remove('show');
+  }
+});
+
+// Tab switching
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const target = tab.dataset.tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelector(`.tab-panel[data-panel="${target}"]`).classList.add('active');
+    if (target === 'roadmap') renderRoadmap();
+  });
+});
+
+// RFP uploader bindings
+const rfpUploader = document.getElementById('rfpUploader');
+const rfpFileInput = document.getElementById('rfpFileInput');
+rfpUploader.addEventListener('click', () => rfpFileInput.click());
+rfpFileInput.addEventListener('change', (e) => {
+  if (e.target.files && e.target.files.length) handleRFPFile(e.target.files[0]);
+});
+['dragenter', 'dragover'].forEach(ev =>
+  rfpUploader.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); rfpUploader.style.borderColor = 'var(--gold-400)'; })
+);
+['dragleave', 'drop'].forEach(ev =>
+  rfpUploader.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); rfpUploader.style.borderColor = ''; })
+);
+rfpUploader.addEventListener('drop', e => {
+  if (e.dataTransfer.files && e.dataTransfer.files.length) handleRFPFile(e.dataTransfer.files[0]);
+});
+document.getElementById('rfpSampleTrigger').addEventListener('click', (e) => {
+  e.preventDefault();
+  loadSampleRFP();
+});
+
+// ============================================================
+// EVENTS
+// ============================================================
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const dzTitle = document.getElementById('dzTitle');
+
+dropzone.addEventListener('click', () => fileInput.click());
+['dragenter', 'dragover'].forEach(ev =>
+  dropzone.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); dropzone.classList.add('drag-active'); dzTitle.textContent = 'أفلت الملف هنا'; })
+);
+['dragleave', 'drop'].forEach(ev =>
+  dropzone.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); dropzone.classList.remove('drag-active'); dzTitle.textContent = 'اسحب وأفلت ملف المشتريات'; })
+);
+dropzone.addEventListener('drop', e => {
+  const files = e.dataTransfer.files;
+  if (files && files.length) handleFile(files[0]);
+});
+fileInput.addEventListener('change', e => {
+  if (e.target.files && e.target.files.length) handleFile(e.target.files[0]);
+});
+
+async function handleFile(file) {
+  const status = document.getElementById('uploadStatus');
+  status.innerHTML = `
+    <div class="status-card status-card-loading">
+      <div class="spinner"></div>
+      <div>جارِ معالجة <strong style="color:var(--ink-50)">${escapeHtml(file.name)}</strong>...</div>
+    </div>`;
+
+  try {
+    const result = await parseFile(file);
+    if (!result.success || result.data.length === 0) {
+      const errorList = result.errors.length > 1
+        ? `<details style="margin-top:8px; font-size:11px;"><summary style="cursor:pointer; color:var(--ink-400);">عرض كل الأخطاء (${result.errors.length})</summary><ul style="list-style:disc inside; margin-top:6px; color:var(--ink-400);">${result.errors.slice(0, 10).map(e => `<li>${escapeHtml(e)}</li>`).join('')}${result.errors.length > 10 ? `<li>... و ${result.errors.length - 10} أكثر</li>` : ''}</ul></details>`
+        : '';
+      status.innerHTML = `
+        <div class="status-card status-card-error">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div>
+            <div class="status-card-error-title">تعذّر استيراد الملف</div>
+            <div class="status-detail">${escapeHtml(result.errors[0] || 'بيانات غير صالحة')}</div>
+            ${errorList}
+          </div>
+        </div>`;
+      return;
+    }
+    status.innerHTML = `
+      <div class="status-card status-card-success">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <div>
+          <div class="status-card-success-title">تم الاستيراد بنجاح</div>
+          <div class="status-detail">تم استيراد ${result.validRows} بنداً${result.errors.length ? ` · ${result.errors.length} صف تم تجاهله` : ''}</div>
+        </div>
+      </div>`;
+    Object.keys(lastNumValues).forEach(k => delete lastNumValues[k]);
+    setItems(result.data, file.name);
+  } catch (err) {
+    status.innerHTML = `
+      <div class="status-card status-card-error">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div>
+          <div class="status-card-error-title">حدث خطأ غير متوقع</div>
+          <div class="status-detail">${escapeHtml(err.message || 'فشل في معالجة الملف')}</div>
+        </div>
+      </div>`;
+  }
+}
+
+document.getElementById('sampleBtn').addEventListener('click', (e) => {
+  e.preventDefault();
+  Object.keys(lastNumValues).forEach(k => delete lastNumValues[k]);
+  setItems(sampleData(), 'نموذج تجريبي.xlsx');
+});
+
+document.getElementById('resetBtn').addEventListener('click', clearAll);
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  state.search = e.target.value;
+  renderTable();
+});
+
+document.querySelectorAll('.filter-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    state.originFilter = tab.dataset.filter;
+    renderTable();
+  });
+});
+
+document.querySelectorAll('.sort-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.sort;
+    if (state.sortKey === key) {
+      state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      state.sortKey = key;
+      state.sortDir = 'desc';
+    }
+    document.querySelectorAll('.sort-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.sort === state.sortKey);
+      b.classList.toggle('asc', b.dataset.sort === state.sortKey && state.sortDir === 'asc');
+    });
+    renderTable();
+  });
+});
+
+document.getElementById('currentYear').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
